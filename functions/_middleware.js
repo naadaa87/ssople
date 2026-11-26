@@ -4,6 +4,7 @@
 import { canonicalRedirect, isNaverProbe, recordNaverHit, isPreviewBot, recordPreviewHit } from './_lib/seo.js';
 import { legacyTarget } from './_lib/legacy.js';
 import { setEdge, edgePending } from './_lib/edge.js';
+import { afterDeploy } from './_lib/indexnow.js';
 
 export const onRequest = async (context) => {
   setEdge(context.request.url, context.env);
@@ -27,6 +28,8 @@ async function handle(context) {
   const url = new URL(request.url);
   const path = url.pathname;
   if ((request.method === 'GET' || request.method === 'HEAD') && !path.startsWith('/api/') && !path.startsWith('/admin')) {
+    // 새로 배포한 뒤 첫 손님 요청 — 새로 생긴 주소를 검색엔진에 알려요 (배포마다 한 번, 응답을 기다리지 않아요)
+    try { afterDeploy(context); } catch { /* 무시 */ }
     const to = legacyTarget(url);
     if (to) return Response.redirect(new URL(to, url.origin).toString(), 301);
     try { const r = await canonicalRedirect(context.env, request, (p) => context.waitUntil(p)); if (r) return r; } catch { /* 설정을 못 읽으면 그대로 */ }

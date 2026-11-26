@@ -635,6 +635,26 @@ select.sb-input { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .area-price { text-align: right; flex: none; }
 .area-price b { display: block; font-size: 18px; font-weight: 800; }
 .area-price span { font-size: 12.5px; color: var(--ash); }
+.area-card h3 { font-size: 17px; font-weight: 800; }
+.area-note { font-size: 13px; color: var(--ink-2); margin-top: 6px; line-height: 1.55; }
+/* 한눈에 보기 — 지역·테마 화면 맨 위 요약 (검색·AI 답변이 그대로 옮겨 가기 좋은 짧은 사실) */
+.qa-sum { margin-top: 22px; border: 1px solid var(--line-2); border-left: 4px solid var(--red); border-radius: var(--r-card); background: #fff; padding: 16px 20px; }
+.qa-sum-hd { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+.qa-sum dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 24px; margin: 0; }
+.qa-sum dl > div { display: grid; grid-template-columns: 78px 1fr; gap: 10px; padding: 7px 0; border-top: 1px dashed var(--line); font-size: 14px; line-height: 1.55; }
+.qa-sum dl > div:nth-child(-n+2) { border-top: 0; }
+.qa-sum dt { color: var(--ash); font-weight: 700; }
+.qa-sum dd { margin: 0; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.qa-sum dd .muted { font-size: 12.5px; }
+.th-group { margin-top: 34px; }
+.th-group .h3 .muted { font-weight: 600; margin-left: 4px; }
+@media (min-width: 900px) { .th-group .area-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.th-links { margin-top: 18px; }
+@media (max-width: 720px) {
+  .qa-sum { padding: 14px 16px; }
+  .qa-sum dl { grid-template-columns: 1fr; }
+  .qa-sum dl > div:nth-child(2) { border-top: 1px dashed var(--line); }
+}
 .board { border: 1px solid var(--line); border-radius: var(--r-sheet); padding: 22px 22px 16px; background: #fff; box-shadow: var(--sh-sm); }
 .board-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .board-hd h2 { font-family: var(--display); font-weight: 800; letter-spacing: -0.02em; font-size: 22px; }

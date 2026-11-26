@@ -21,6 +21,7 @@ import * as hostcenter from './hostcenter.js';
 import * as bills from './bills.js';
 import * as hostdesk from './hostdesk.js';
 import * as mall from './mall.js';
+import * as indexnow from './indexnow.js';
 
 const ROUTES = [];
 function route(method, path, fn) {
@@ -57,6 +58,7 @@ bills.register(route);
 hostdesk.register(route);
 mall.register(route);
 mall.registerAdmin(route);
+indexnow.registerAdmin(route);
 
 // sendBeacon(클릭 기록)과 토큰 인증(수신 API)은 사용자 지정 헤더를 붙일 수 없어 예외
 const NO_CSRF = new Set(['/api/click', '/api/mall/click', '/api/sync/push', '/api/sync/run']);
@@ -119,6 +121,8 @@ async function run(context) {
       if (!m) continue;
       r.keys.forEach((k, i) => { try { c.params[k] = decodeURIComponent(m[i + 1]); } catch { c.params[k] = m[i + 1]; } });
       const out = await r.fn(c);
+      // 지점을 저장했으면 바뀐 주소를 검색엔진에 바로 알려요 (대표 주소가 ssople.com 일 때만, 응답 뒤에)
+      if (method !== 'GET') { const codes = spaces.takeSaved(); if (codes.length) c.wait(indexnow.pingSpaces(c.env, c.url, codes).catch((e) => console.error('IndexNow 알림 실패', e && e.message))); }
       if (out instanceof Response) {
         for (const [k, v] of c.outHeaders) out.headers.append(k, v);
         return out;

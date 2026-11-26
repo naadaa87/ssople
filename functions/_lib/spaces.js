@@ -9,6 +9,9 @@ let cache = null;
 let cacheAt = 0;
 // 지점이 바뀌면 이 서버의 기억을 지우고, 가장자리에 둔 공개 화면·데이터의 내용 버전도 올려요
 export function invalidateSpaces() { cache = null; bumpContent(); }
+/** 이번 요청에서 저장한 지점 — 응답 뒤 검색엔진(IndexNow)에 바뀐 주소를 알릴 때 써요 (router.js) */
+const saved = new Set();
+export function takeSaved() { const out = [...saved]; saved.clear(); return out; }
 
 /** 지점 사진 최대 장수 (아임웹 게시물 사진이 가장 많은 지점이 30장) */
 export const PHOTO_MAX = 40;
@@ -769,6 +772,7 @@ export async function saveSpace(db, code, data, { visible, sort } = {}) {
        visible = excluded.visible, sort = excluded.sort, data = excluded.data, updated_at = excluded.updated_at`,
   ).bind(code, rest.name, rest.region, rest.area, visible ? 1 : 0, sort || 0, JSON.stringify(rest), nowIso()).run();
   invalidateSpaces();
+  saved.add(code);
 }
 
 export function registerAdmin(route) {

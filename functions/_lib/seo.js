@@ -151,21 +151,39 @@ export function websiteJsonLd(origin) {
 export function breadcrumbJsonLd(origin, items) {
   return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: origin + path })) };
 }
-export function roomJsonLd(origin, s, st = {}) {
+/** 주소 표시가 확정된 것인지 ("확인要" 같은 임시 표시는 구조화 데이터에 넣지 않아요) */
+const addrReady = (s) => !!s.addr && !/확인|미정|\?/.test(s.addr);
+const localityOf = (s) => {
+  if (!addrReady(s)) return undefined;
+  const t = String(s.addr).split(/\s+/);
+  for (let i = 1; i < Math.min(t.length, 4); i++) if (/^[가-힣]{1,6}(시|군|구)$/.test(t[i])) return t[i];
+  return undefined;
+};
+export function roomJsonLd(origin, s, st = {}, desc = '') {
   const from = minPrice(s);
   const photos = photoKeys(s).slice(0, 10).map(photoUrl).filter(Boolean).map((u) => (u.startsWith('/') ? origin + u : u));
+  // 패키지별 요금 — 검색엔진·AI 답변이 "얼마예요?"에 바로 답할 수 있게 (요일마다 달라서 최저~최고로)
+  const offers = (s.pkgs || []).map((p) => {
+    const ps = (p.p || []).filter(Boolean);
+    if (!ps.length) return null;
+    return { '@type': 'Offer', name: `${p.label} 패키지${p.hrs ? ` (${p.hrs})` : ''}`, url: p.url || undefined, priceCurrency: 'KRW', price: Math.min(...ps), priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'KRW', minPrice: Math.min(...ps), maxPrice: Math.max(...ps) }, eligibleQuantity: s.base ? { '@type': 'QuantitativeValue', value: s.base, unitText: '명 (기준 인원)' } : undefined };
+  }).filter(Boolean);
   return {
     '@context': 'https://schema.org', '@type': ['LocalBusiness', 'EventVenue'], '@id': `${origin}/room/${s.code}#place`,
-    name: `쏘플파티룸 ${s.name}`, alternateName: s.name, url: `${origin}/room/${s.code}`,
+    name: `쏘플파티룸 ${s.name}`, alternateName: [s.name, `${String(s.name).replace(/\s*파티룸$/, '')} 파티룸`], url: `${origin}/room/${s.code}`,
     image: photos.length ? photos : [origin + '/assets/img/og.jpg'],
-    description: `${s.region} ${s.area} 파티룸. 기준 ${s.base || '-'}명, 최대 ${s.max || '-'}명.${from ? ` ${won(from)}부터.` : ''} ${featList(s).slice(0, 5).join(', ')}`.trim(),
-    address: s.addr ? { '@type': 'PostalAddress', streetAddress: s.addr, addressRegion: s.region, addressCountry: 'KR' } : undefined,
+    description: desc || `${s.region} ${s.area} 파티룸. 기준 ${s.base || '-'}명, 최대 ${s.max || '-'}명.${from ? ` ${won(from)}부터.` : ''} ${featList(s).slice(0, 5).join(', ')}`.trim(),
+    address: addrReady(s) ? { '@type': 'PostalAddress', streetAddress: s.addr, addressLocality: localityOf(s), addressRegion: s.region, addressCountry: 'KR' } : { '@type': 'PostalAddress', addressLocality: s.area, addressRegion: s.region, addressCountry: 'KR' },
     telephone: st['cs.phone'] ? '+82-' + String(st['cs.phone']).replace(/^0/, '').replace(/[^\d-]/g, '') : undefined,
     priceRange: from ? `${won(from)}~` : undefined,
+    currenciesAccepted: 'KRW',
     maximumAttendeeCapacity: s.max || undefined,
     amenityFeature: featList(s).map((n) => ({ '@type': 'LocationFeatureSpecification', name: n, value: true })),
+    keywords: [`${s.area} 파티룸`, `${s.region} 파티룸`, ...featList(s).slice(0, 4).map((f) => `${f} 파티룸`)].join(', '),
+    makesOffer: offers.length ? offers : undefined,
     parentOrganization: { '@id': origin + '/#org' },
     hasMap: s.place || undefined,
+    sameAs: s.place ? [s.place] : undefined,
     potentialAction: bookTarget(s) ? { '@type': 'ReserveAction', target: bookTarget(s).url, name: bookTarget(s).name } : undefined,
   };
 }
@@ -187,15 +205,18 @@ export function magCards(slugs, { small = true } = {}) {
   return `<div class="mag-grid">${arts.map((a) => `<a class="mag-card${small ? ' sm' : ''}" href="/magazine/${esc(a.slug)}"><div class="mag-thumb"><img src="/assets/img/photo/${esc(a.cover)}-s.webp" alt="" loading="lazy" width="700" height="525"></div><div class="mag-card-body"><span class="mag-cat">${esc(a.catLabel)}</span><h3>${esc(a.title)}</h3><p>${esc(a.desc)}</p></div></a>`).join('')}</div>`;
 }
 /** 지역·동네 안내 글 (AREA_GUIDES) → 화면 조각 */
-export function areaGuideHtml(a) {
-  const g = AREA_GUIDES[a.name];
-  if (!g) return '';
+/** faq: 화면에 보여 줄 질문·답 (지역 안내 글의 질문 + 지점 데이터로 만든 질문). 비우면 안내 글의 질문만 */
+export function areaGuideHtml(a, faq = null) {
+  const g = AREA_GUIDES[a.name] || {};
+  const pairs = faq || g.faq || [];
   const intro = (g.intro || []).map((p) => `<p>${esc(p)}</p>`).join('');
   const fits = (g.fits || []).length ? `<h3 class="h3" style="margin-top:22px">이런 모임에 어울려요</h3><ul class="checks" style="margin-top:10px">${g.fits.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : '';
-  const faq = (g.faq || []).length ? `<h3 class="h3" style="margin-top:26px">${esc(a.name)} 파티룸 자주 묻는 질문</h3><div class="faq card-faq" style="margin-top:10px">${g.faq.map(([q, an]) => `<details><summary>${esc(q)}<svg class="ic" aria-hidden="true"><use href="#i-chev-d"/></svg></summary><div class="ans">${esc(an)}</div></details>`).join('')}</div>` : '';
+  const faqH = pairs.length ? `<h3 class="h3" style="margin-top:26px">${esc(a.name)} 파티룸 자주 묻는 질문</h3><div class="faq card-faq" style="margin-top:10px">${pairs.map(([q, an]) => `<details><summary>${esc(q)}<svg class="ic" aria-hidden="true"><use href="#i-chev-d"/></svg></summary><div class="ans">${esc(an)}</div></details>`).join('')}</div>` : '';
   const arts = magCards(g.articles);
-  return `<section class="area-guide" style="margin-top:40px"><h2 class="h2">${esc(a.name)} 파티룸, 이렇게 골라요</h2><div class="prose" style="margin-top:12px;max-width:760px">${intro}</div>${fits}${faq}${arts ? `<h3 class="h3" style="margin-top:28px">읽어 보면 좋은 글</h3><div style="margin-top:12px">${arts}</div>` : ''}</section>`;
+  if (!intro && !fits && !faqH && !arts) return '';
+  return `<section class="area-guide" style="margin-top:40px"><h2 class="h2">${esc(a.name)} 파티룸, 이렇게 골라요</h2>${intro ? `<div class="prose" style="margin-top:12px;max-width:760px">${intro}</div>` : ''}${fits}${faqH}${arts ? `<h3 class="h3" style="margin-top:28px">읽어 보면 좋은 글</h3><div style="margin-top:12px">${arts}</div>` : ''}</section>`;
 }
+export const areaGuidePairs = (a) => (AREA_GUIDES[a.name] || {}).faq || [];
 export const areaGuideFaq = (a) => faqJsonLd((AREA_GUIDES[a.name] || {}).faq);
 export const areaGuideDesc = (a) => { const g = AREA_GUIDES[a.name]; return g && g.intro && g.intro[0] ? g.intro[0] : ''; };
 
@@ -217,19 +238,21 @@ export async function verifyTags(env) {
 }
 
 /* ---------- 지역 페이지 본문(검색엔진이 바로 읽는 부분) ---------- */
-export function areaHtml(origin, a) {
+export function areaHtml(origin, a, { faq = null, summary = '', themes = '' } = {}) {
   const cards = a.list.map((s) => {
     const from = minPrice(s);
     const feats = featList(s).slice(0, 4);
-    return `<a class="area-card" href="/room/${esc(s.code)}"><div><h2>${esc(s.name)}</h2><p class="area-addr">${esc(s.addr || `${s.region} ${s.area}`)}</p><p class="area-facts">기준 ${esc(s.base || '-')}명 · 최대 ${esc(s.max || '-')}명${s.info?.size ? ` · ${esc(s.info.size)}` : ''}</p>${feats.length ? `<p class="area-feats">${feats.map((f) => `<span>${esc(f)}</span>`).join('')}</p>` : ''}</div><div class="area-price">${from ? `<b>${esc(won(from))}</b><span>부터</span>` : '<span>요금 문의</span>'}</div></a>`;
+    return `<a class="area-card" href="/room/${esc(s.code)}"><div><h2>${esc(s.name)}</h2><p class="area-addr">${esc(addrReady(s) ? s.addr : `${s.region} ${s.area}`)}</p><p class="area-facts">기준 ${esc(s.base || '-')}명 · 최대 ${esc(s.max || '-')}명${s.info?.size ? ` · ${esc(s.info.size)}` : ''}</p>${feats.length ? `<p class="area-feats">${feats.map((f) => `<span>${esc(f)}</span>`).join('')}</p>` : ''}</div><div class="area-price">${from ? `<b>${esc(won(from))}</b><span>부터</span>` : '<span>요금 문의</span>'}</div></a>`;
   }).join('');
   const regionLine = a.kind === 'area' ? `<a href="${esc(regionPath(a.region))}">${esc(a.region)} 전체 지점</a>` : '';
   return `<nav class="crumb" aria-label="현재 위치"><a href="/">홈</a><span>›</span><a href="/locations">지역별 지점</a><span>›</span>${a.kind === 'area' ? `<a href="${esc(regionPath(a.region))}">${esc(a.region)}</a><span>›</span>` : ''}<b>${esc(a.name)}</b></nav>
 <h1 class="h1">${esc(a.name)} 파티룸 <span class="area-count">${a.list.length}곳</span></h1>
-<p class="lead">${esc(a.name)}에서 바로 갈 수 있는 쏘플파티룸이에요. 낮·밤 타임으로 빌리고, 결제는 네이버 예약에서 해요. ${regionLine ? '' : ''}</p>
+<p class="lead">${esc(a.name)}에서 바로 갈 수 있는 쏘플파티룸이에요. 낮·밤 타임으로 빌리고, 결제는 네이버 예약에서 해요.</p>
+${summary}
 <div class="area-cards">${cards}</div>
 ${regionLine ? `<p class="muted small" style="margin-top:18px">${regionLine}도 같이 볼 수 있어요.</p>` : ''}
-${areaGuideHtml(a)}`;
+${themes}
+${areaGuideHtml(a, faq)}`;
 }
 
 /* ---------- 대표 주소(정식 도메인)로 보내기 ---------- */

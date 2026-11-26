@@ -3,12 +3,18 @@ import { getSettings } from './_lib/db.js';
 import { domainLive } from './_lib/seo.js';
 import { siteBase } from './_lib/ssr.js';
 
+const SEARCH_BOTS = ['Yeti', 'Googlebot', 'Bingbot', 'Daumoa', 'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Applebot'];
+
 export const onRequestGet = async ({ request, env }) => {
   const url = new URL(request.url);
   let st = {};
   try { if (env && env.DB) st = await getSettings(env.DB); } catch { st = {}; }
   const origin = siteBase(url, st, await domainLive(env));
   const body = [
+    '# 쏘플파티룸 — 검색엔진과 AI 검색 서비스 모두 지점·글을 읽어 가도 돼요',
+    `# AI 검색용 안내: ${origin}/llms.txt`,
+    // 같은 규칙을 쓰는 대표 검색·답변 로봇 (네이버·구글·빙·다음·ChatGPT 검색·Claude 검색·Perplexity·Apple)
+    ...SEARCH_BOTS.map((b) => `User-agent: ${b}`),
     'User-agent: *',
     // 지점·후기 사진은 /api/img/ 로 나간다 — 사진은 이미지 검색·검색 결과 썸네일에 쓰이도록 열어 두고, 나머지 /api/ 는 막는다
     'Allow: /api/img/',

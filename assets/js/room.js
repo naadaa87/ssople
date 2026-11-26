@@ -8,6 +8,7 @@
   let code = (m ? m[1] : (qs.code || qs.id || '')).toUpperCase();
   if (/^S-?\d{1,4}$/.test(code)) code = 'S-' + code.replace(/\D/g, '').padStart(4, '0');
   let space = null, near = [], reviewStat = { n: 0, avg: null }, av = null, spyIO = null;
+  let faq = [], themes = [];   // 서버가 지점 데이터로 만든 자주 묻는 질문 · 이 지점이 들어가는 테마
   let sel = qs.date && qs.date >= today && SP.dayDiff(today, qs.date) < DAYS ? qs.date : null;
   let month = (sel || today).slice(0, 7);
   const COLS = ['월~목', '금', '토', '일'];
@@ -57,10 +58,11 @@
           ${s.detail ? `<section class="room-sec" id="r-detail"><h2>공간 상세</h2>${detailView(s.detail)}${kwTags(s)}</section>` : ''}
           <section class="room-sec" id="hostNews" hidden><div class="between" style="margin-bottom:12px"><h2 style="margin:0">지점 소식</h2><a class="sec-more" href="/community?b=host&code=${s.code}">소식 전체</a></div><div id="hnList"></div></section>
           <section class="room-sec" id="r-price"><h2>${s.hourly && !(s.pkgs || []).length ? '시간제 요금' : s.hourly ? '요금' : '패키지와 요금'}</h2>${priceTable(s)}</section>
-          <section class="room-sec" id="r-feat"><h2>편의시설</h2>${amenities(s)}</section>
+          <section class="room-sec" id="r-feat"><h2>편의시설</h2>${amenities(s)}${themes.length ? `<div class="th-links"><span class="small muted">이 조건으로 더 찾기</span><div class="chips" style="margin-top:8px">${themes.map((t) => `<a class="chip" href="${esc(t.href)}">${esc(t.label)}</a>`).join('')}</div></div>` : ''}</section>
           ${(s.items || []).length ? `<section class="room-sec" id="r-items"><div class="between" style="margin-bottom:12px"><h2 style="margin:0">비품·물품</h2><span class="small muted">${s.items.length}가지</span></div>${SP.itemsView(s.items)}<p class="tiny faint" style="margin-top:12px">호스트가 직접 적은 목록이에요. 수량은 바뀔 수 있으니 꼭 필요한 물품은 <a class="link" href="#r-qna">지점에 물어보기</a>로 확인해 주세요. 부족한 준비물은 <a class="link" href="/mall">쏘플파티몰</a>에서 챙길 수 있어요.</p></section>` : ''}
           <section class="room-sec" id="r-rules"><h2>이용 전에 확인해 주세요</h2>${rules(s)}</section>
           <section class="room-sec" id="r-route"><h2>찾아오는 길</h2>${route(s)}</section>
+          ${faq.length ? `<section class="room-sec" id="r-faq"><h2>${esc(String(s.name).replace(/\s*파티룸$/, ''))} 자주 묻는 질문</h2><div class="faq card-faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}${icon('chev-d')}</summary><div class="ans">${esc(a)}</div></details>`).join('')}</div></section>` : ''}
           ${isHost(s) ? `<section class="room-sec" id="r-host"><h2>호스트 정보</h2>${hostInfo(s)}</section>` : ''}
           <section class="room-sec" id="r-qna"><h2>문의하기</h2>${askCard(s)}
             <div class="between" style="margin:22px 0 6px"><h3 class="h4" style="margin:0">지점에 물어보기</h3><a class="btn btn-ink btn-sm" href="/write?b=qna&code=${s.code}">${icon('chat', 'sm')}질문 남기기</a></div><p class="small muted" style="margin-bottom:12px">비품, 꾸미기, 반입, 주차처럼 궁금한 걸 남기면 ${isHost(s) ? '호스트가' : '지점 담당자가'} 답해요. 모두가 보는 공개 질문이라 예약번호·연락처는 적지 마세요.</p><div id="qaList"><div class="skel" style="height:60px"></div></div></section>
@@ -310,7 +312,7 @@
       ${fold ? `<button class="btn btn-line btn-block rp-more" type="button" id="rpMore">사진 ${photos.length - PH_FOLD}장 더 보기${icon('chev-d', 'sm')}</button>` : ''}</section>`;
   }
   function subnav(s) {
-    const l = [['r-intro', '소개', !!s.intro], ['r-book', '예약', ways(s).length > 0 || (s.pkgs || []).some((p) => p.url) || !!s.book || !!s.place], ['r-photos', (s.gallery || []).length ? '갤러리' : '사진', (s.gallery || []).length > 0 || (s.photos || []).length > 1], ['r-detail', '상세', !!s.detail], ['r-price', '요금', true], ['r-feat', '시설', true], ['r-items', '비품', (s.items || []).length > 0], ['r-rules', '이용 안내', true], ['r-route', '오시는 길', true], ['r-host', '호스트', isHost(s)], ['r-qna', '문의', true], ['reviews', '후기', true], ['r-social', 'SNS 후기', true]];
+    const l = [['r-intro', '소개', !!s.intro], ['r-book', '예약', ways(s).length > 0 || (s.pkgs || []).some((p) => p.url) || !!s.book || !!s.place], ['r-photos', (s.gallery || []).length ? '갤러리' : '사진', (s.gallery || []).length > 0 || (s.photos || []).length > 1], ['r-detail', '상세', !!s.detail], ['r-price', '요금', true], ['r-feat', '시설', true], ['r-items', '비품', (s.items || []).length > 0], ['r-rules', '이용 안내', true], ['r-route', '오시는 길', true], ['r-faq', '자주 묻는 질문', faq.length > 0], ['r-host', '호스트', isHost(s)], ['r-qna', '문의', true], ['reviews', '후기', true], ['r-social', 'SNS 후기', true]];
     return l.filter((x) => x[2]).map(([id, t]) => `<a href="#${id}">${t}</a>`).join('');
   }
   /* 예약 뒤 이어지는 준비 — 지점 화면에서 쏘플의 다른 기능으로 */
@@ -693,6 +695,8 @@
     try {
       if (pre) {
         space = pre;
+        faq = Array.isArray(window.__SSR__.faq) ? window.__SSR__.faq : [];
+        themes = Array.isArray(window.__SSR__.themes) ? window.__SSR__.themes : [];
         SP.get('/api/spaces/' + code).then((d) => { near = d.near || []; reviewStat = d.reviews || reviewStat; drawNear(); loadReviews(); loadHostNews(); loadQna(); }).catch(() => {});
       } else {
         const d = await SP.get('/api/spaces/' + code);
@@ -700,7 +704,8 @@
       }
     } catch (e) { notFound(e.status === 404 ? '' : e.message); return; }
     // 서버가 정한 제목(지점명 파티룸 — 지역 동네 | 쏘플파티룸)과 같은 모양으로
-    document.title = `${String(space.name).replace(/\s*파티룸$/, '')} 파티룸 — ${space.region} ${space.area} | 쏘플파티룸`;
+    // 서버가 그린 화면이면 서버 제목 그대로, 아니면 같은 모양으로
+    document.title = (pre && window.__SSR__.title) || `${String(space.name).replace(/\s*파티룸$/, '')} 파티룸 — ${space.area} 파티룸 · 최대 ${space.max}명 | 쏘플파티룸`;
     render();
     // 다른 화면에서 #r-photos(갤러리) · #r-book(예약) 같은 주소로 들어오면 그 칸으로
     const hid = decodeURIComponent((location.hash || '').slice(1));

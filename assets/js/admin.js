@@ -2409,6 +2409,7 @@ async function run(env) {
       + (s['hc.open'] !== '0' && s['hc.id'] === '1234' && s['hc.pw'] === '1234' ? '<div class="callout red small" style="margin:0 0 14px"><div><b>호스트센터 공용 아이디가 1234 / 1234 그대로 켜져 있어요.</b><br>이제 쏘플 회원이면 누구나 로그인만으로 호스트센터를 볼 수 있어요. 정식 오픈 전에 아래 「공용 로그인」을 끄거나 아이디·비밀번호를 바꿔 주세요.</div></div>' : '')
       + sec('호스트센터 공용 로그인', `<div class="field"><span class="label">공용 로그인</span><label class="switch"><input type="checkbox" id="st_hc.open" data-key="hc.open" data-bool${s['hc.open'] !== '0' ? ' checked' : ''}><span>공용 아이디로 들어가기 허용</span></label></div>` + I('hc.id', '공용 아이디', '1234') + I('hc.pw', '공용 비밀번호', '1234', '바꾸면 예전 비밀번호로 들어와 있던 사람은 다시 로그인해야 해요.'), '호스트·점주 안내 화면 <a class="link" href="/hostcenter" target="_blank" rel="noopener">ssople.com/hostcenter</a>에 들어갈 때 쓰는 공용 아이디예요. 공용 아이디로는 안내만 볼 수 있고 지점 정보는 고칠 수 없어요. 쏘플 회원과 관리자는 로그인만 하면 이 아이디 없이 바로 들어가요. 쓰지 않으면 꺼 두세요.')
       + sec('검색 등록 (소유 확인)', I('seo.canonical_host', '대표 주소 (도메인)', '비워 두세요 — 자동으로 ssople.com', '비워 두면 돼요. ssople.com 을 Cloudflare Pages(ssople)의 사용자 지정 도메인으로 연결하면, ssople.com 으로 처음 들어온 순간부터 자동으로 대표 주소가 ssople.com 이 돼요. 그때부터 ssople.pages.dev·www.ssople.com 접속은 ssople.com 으로 넘어가고, 정식 주소·사이트맵·RSS도 ssople.com 기준이 돼요. 연결에 문제가 생겨 되돌려야 하면 여기에 ssople.pages.dev 를 적고 저장하세요.', 'text', true) + I('seo.naver_verify', '네이버 서치어드바이저 확인 코드', '비워 두세요 — 기본 코드가 이미 들어가 있어요', 'https://ssople.com 의 네이버 확인 코드(2b4906…)는 홈페이지에 이미 넣어 뒀어요. 확인 파일(naverbbbed…html)도 함께 준비돼 있어요. 네이버에서 다른 코드를 새로 받았을 때만 "HTML 태그"의 content 값을 붙여 넣으세요.') + I('seo.google_verify', '구글 서치 콘솔 확인 코드', '예) AbCdEf...', 'search.google.com/search-console → 속성 추가(URL 접두어) → "HTML 태그" 방식의 content 값만.') + I('seo.bing_verify', '빙 웹마스터 확인 코드 (선택)', '', '안 쓰면 비워 두세요.') + I('seo.ga4_id', '구글 애널리틱스(GA4) 측정 ID (선택)', 'G-XXXXXXXXXX', 'analytics.google.com → 관리 → 데이터 스트림 → 웹에서 보이는 G-로 시작하는 값. 넣으면 방문 통계와 네이버 예약·지도·카카오톡 버튼 클릭이 GA4에 이벤트로 쌓여요. 개인정보처리방침의 쿠키 안내도 자동으로 GA 사용 문구로 바뀌어요. 비우면 GA를 쓰지 않아요.'), '저장하면 홈페이지 머리 부분에 확인용 태그가 들어가요. 그다음 각 서비스에서 "소유 확인"을 누르면 돼요. 사이트맵 주소는 /sitemap.xml, RSS 주소는 /rss.xml 이에요.')
+      + `<div class="a-card set-sec" id="idxCard"><div class="a-card-hd"><h2>검색엔진에 바로 알리기 (IndexNow)</h2></div><p class="a-note" style="margin:-4px 0 12px">지점을 저장하면 그 지점 화면과 지역·테마 화면 주소를 네이버·빙 같은 검색엔진에 자동으로 알려요. 새로 배포한 뒤에는 새로 생긴 주소만 알려요. 아래 버튼은 사이트맵 주소 전체를 한 번 더 알릴 때만 누르세요. 대표 주소가 ssople.com 일 때만 보내져요.</p><div id="idxState" class="small muted">불러오는 중…</div>${isAdmin() ? '<div class="row" style="margin-top:12px"><button class="btn btn-ink btn-sm" type="button" id="idxSend">검색엔진에 지금 알리기</button></div>' : ''}</div>`
       + sec('사업자 정보', I('biz.name', '상호', '브이픽서(주)') + I('biz.role', '회사 설명 (상호 옆 한 줄)', '쏘플파티룸 브랜드 플랫폼', '바닥글과 회사 정보에 상호 옆에 붙어요. 비우면 상호만 보여요.') + I('biz.ceo', '대표자', '') + I('biz.no', '사업자등록번호', '000-00-00000') + I('biz.mailorder', '통신판매업 신고번호', '', '신고했다면 적어 주세요.') + I('biz.addr', '사업장 주소', '', '', 'text', true) + I('biz.email', '대표 이메일') + I('biz.privacy_officer', '개인정보 보호책임자', '', '개인정보처리방침에 이름이 들어가요.'), '바닥글, 브랜드 이야기의 회사 정보, 이용약관, 개인정보처리방침에 그대로 들어가요.')
       + sec('함께 표시하는 회사', I('biz2.name', '상호', '제이에스시스템즈(주)', '비우면 바닥글과 회사 정보에서 빠져요.') + I('biz2.role', '회사 설명 (상호 옆 한 줄)', '고객관리 및 예약시스템 운영전문기업') + I('biz2.ceo', '대표자', '') + I('biz2.no', '사업자등록번호', '000-00-00000') + I('biz2.email', '이메일') + I('biz2.addr', '사업장 주소', '', '', 'text', true), '바닥글과 회사 정보에 운영 회사 다음 줄로 보여요.')
       + sec('쏘플 클럽', I('club.silver', '실버가 되는 방문 횟수 (1년)', '2', '', 'number') + I('club.gold', '골드가 되는 방문 횟수 (1년)', '4', '', 'number')
@@ -2428,6 +2429,24 @@ async function run(env) {
       b.classList.toggle('on', cur.includes(b.dataset.fc));
     });
     if (!isAdmin()) $$('[data-key], [data-ben]', main).forEach((el) => { el.disabled = true; });
+    // IndexNow — 마지막으로 알린 결과
+    const idxShow = (d) => {
+      const l = d && d.last;
+      const st = $('#idxState'); if (!st) return;
+      st.innerHTML = `${d && d.live ? '대표 주소 ssople.com 연결됨 · ' : '<b>아직 대표 주소가 ssople.com 이 아니라서 보내지 않아요.</b> · '}확인 파일: <a class="link" href="${esc((d && d.keyUrl) || '')}" target="_blank" rel="noopener">열어 보기</a>`
+        + (l ? `<br>마지막으로 알린 때: ${esc(String(l.at || '').replace('T', ' ').slice(0, 16))} (UTC) · ${esc(l.why || '')} · 주소 ${esc(l.n)}개 · ${l.ok ? '받았어요' : `안 받았어요 (응답 ${esc(l.status)}${l.error ? ' · ' + esc(l.error) : ''})`}` : '<br>아직 알린 적이 없어요.');
+    };
+    SP.get('/api/admin/seo/indexnow').then(idxShow).catch(() => { const st = $('#idxState'); if (st) st.textContent = '불러오지 못했어요.'; });
+    const idxSend = $('#idxSend');
+    if (idxSend) idxSend.onclick = async () => {
+      SP.busy(idxSend, true, '보내는 중…');
+      try {
+        const r = await SP.post('/api/admin/seo/indexnow', {});
+        SP.toast(`검색엔진에 주소 ${r.n}개를 알렸어요.`);
+      } catch (e) { SP.fail(e); }
+      SP.busy(idxSend, false);
+      SP.get('/api/admin/seo/indexnow').then(idxShow).catch(() => {});
+    };
     const save = $('#stSave');
     if (save) save.onclick = async () => {
       const body = {};

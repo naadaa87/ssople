@@ -4,12 +4,14 @@ import { loadSpaces, publicSpace, photoUrl } from './spaces.js';
 import { parseJSON, todayKST, shuffle } from './util.js';
 import { imgUrl } from './community.js';
 import { getSettings } from './db.js';
-import { REGION_SLUGS, AREA_SLUGS, regionPath, areaPath, domainLive, canonicalHostOf, verifyTags, orgJsonLd, websiteJsonLd, roomJsonLd, breadcrumbJsonLd, areaJsonLd, areaHtml, areaPaths, findArea, jsonLdTag, minPrice, featList, areaGuideFaq, areaGuideDesc } from './seo.js';
+import { REGION_SLUGS, AREA_SLUGS, regionPath, areaPath, domainLive, canonicalHostOf, verifyTags, orgJsonLd, websiteJsonLd, roomJsonLd, breadcrumbJsonLd, areaJsonLd, areaHtml, areaPaths, findArea, jsonLdTag, minPrice, featList, faqJsonLd, areaGuidePairs, areaGuideDesc, BRAND_FACTS } from './seo.js';
+import { roomFaq, roomDesc, areaFaq, summaryHtml, faqHtml, addrOk, nm, stats, won as wonA } from './answers.js';
+import { THEMES, themesFor, themePath, themeList, themeChipsHtml, roomThemeLinks } from './themes.js';
 import { MAGAZINE } from './magazine-index.js';
 import { GAMES } from './games-index.js';
 import { OG_ROOMS, OG_AREAS, ogImg } from './og.js';
 import { publicGallery, photoKeys, galleryAt, isReal, galleryRaw } from './gallery.js';
-import { homeBlocks, roomsBlocks, locationsBlocks, areaChipsHtml, roomPriceHtml, roomBookHtml, nearRoomsHtml, galleryBlocks } from './ssr-lists.js';
+import { homeBlocks, roomsBlocks, locationsBlocks, areaChipsHtml, roomPriceHtml, roomBookHtml, nearRoomsHtml, galleryBlocks, roomCardHtml } from './ssr-lists.js';
 import { edgeServe, contentVersion, setEdge, normQuery, assetTag } from './edge.js';
 import { loadMall, mallBlocks } from './mall.js';
 
@@ -96,6 +98,18 @@ export function siteBase(url, st, isLive = false) {
  *  지점·설정을 고치면 내용 버전이 올라가서 바로 새로 만들어요 (edge.js) */
 export const HTML_EDGE = { ttl: 60, swr: 600 };
 
+/** 목적별 화면에 어울리는 지점 (assets/js/purpose.js 의 RULE 과 같은 조건) */
+const pzone = (s, re) => (s.feat?.zones || []).some((z) => re.test(z));
+const psize = (s) => Number(String(s.info?.size || '').replace(/\D/g, '')) || 0;
+const PURPOSE_RULE = {
+  birthday: { label: '생일파티', f: (s) => s.feat?.karaoke?.on },
+  bridal: { label: '브라이덜 샤워', f: (s) => pzone(s, /테라스|루프탑|베란다|파우더/) || ((s.max || 0) <= 15 && (s.base || 9) <= 6) },
+  yearend: { label: '송년회', f: (s) => (s.max || 0) >= 20 },
+  workshop: { label: '워크숍', f: (s) => s.feat?.projector },
+  filming: { label: '촬영 대관', f: (s) => psize(s) >= 25 || pzone(s, /테라스|루프탑/) },
+  reunion: { label: '동창회·모임', f: (s) => (s.feat?.games || []).length >= 5 || s.feat?.console },
+};
+
 /** 공개 화면 하나를 가장자리 캐시로 — 키: 주소 + 화면 틀 ETag + 내용 버전 */
 export async function edgeHtml(context, tag, build, { query = true } = {}) {
   const url = new URL(context.request.url);
@@ -135,16 +149,33 @@ async function buildStatic(context, tpl) {
   extra += gaTag(st);
   // 첫 화면·지점 찾기·지역별 지점 — 지점 목록을 서버가 미리 채워서, 검색 로봇이 스크립트 없이도 지점 이름·주소·요금·링크를 읽게 한다
   let blocks = null;
+  let lists = null;   // 지점 목록 구조화 데이터 (지점 찾기·지역별 지점·목적별 화면)
   const page = url.pathname.replace(/\/+$/, '') || '/';
   try {
     if (context.env.DB && ['/', '/index', '/rooms', '/locations', '/gallery'].includes(page)) {
       const spaces = await loadSpaces(context.env.DB);
       if (spaces.length) blocks = page === '/rooms' ? roomsBlocks(spaces) : page === '/locations' ? locationsBlocks(spaces) : page === '/gallery' ? galleryBlocks(spaces) : homeBlocks(spaces, st);
+      if (spaces.length && (page === '/rooms' || page === '/locations')) {
+        lists = { name: page === '/rooms' ? '쏘플파티룸 지점 목록' : '쏘플파티룸 지역별 지점', list: spaces };
+        blocks = { ...(blocks || {}), '#themeLinks': themeChipsHtml(spaces, null) };
+      }
+    }
+    // 목적별 화면(생일파티·브라이덜 샤워 …) — 맞는 지점 카드를 서버가 먼저 그려 둬요 (손님 화면은 purpose.js 가 같은 자리를 다시 그려요)
+    const pk = PURPOSE_RULE[page.replace(/^\/purpose-/, '')];
+    if (context.env.DB && page.startsWith('/purpose-') && pk) {
+      const match = (await loadSpaces(context.env.DB)).filter(pk.f);
+      if (match.length) {
+        blocks = { '#pRooms': shuffle(match).slice(0, 6).map((s) => roomCardHtml(s)).join('') };
+        lists = { name: `${pk.label}에 잘 맞는 쏘플파티룸`, list: match };
+      }
     }
     // 쏘플파티몰 — 상품 카드를 서버가 미리 그려요 (손님 화면은 mall.js 가 거르기만 해요)
     if (context.env.DB && page === '/mall') blocks = mallBlocks(await loadMall(context.env.DB));
   } catch { blocks = null; }
   const base = siteBase(url, st, await domainLive(context.env));
+  if (lists) extra += jsonLdTag({ '@context': 'https://schema.org', '@type': 'ItemList', name: lists.name, numberOfItems: lists.list.length, itemListElement: lists.list.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: `쏘플파티룸 ${s.name}`, url: `${base}/room/${s.code}` })) });
+  // 브랜드 이야기 — 이 화면이 쏘플파티룸 회사 소개라는 걸 검색엔진에 알려요
+  if (page === '/about') extra += jsonLdTag({ '@context': 'https://schema.org', '@type': 'AboutPage', '@id': base + '/about#page', url: base + '/about', name: '쏘플파티룸 브랜드 이야기', inLanguage: 'ko-KR', about: { '@id': base + '/#org' }, mainEntity: orgJsonLd(base, st) });
   const abs = (u) => (!u ? u : /^https?:\/\//.test(u) ? u : base + (u.startsWith('/') ? u : '/' + u));
   const here = base + (url.pathname === '/index' ? '/' : url.pathname);
   if (here === base + '/') extra += jsonLdTag(orgJsonLd(base, st)) + jsonLdTag(websiteJsonLd(base));
@@ -213,6 +244,29 @@ function gallerySsr(s) {
   return `<section class="room-sec"><h2>${esc(name)} 사진 갤러리</h2><div class="rp-grid">${g.map((x) => `<figure class="rp-cell"><img src="${esc(x.s)}" alt="${esc(`${name} 파티룸 ${x.t}${x.ai ? ' (AI 연출 이미지)' : ''}`)}" loading="lazy" decoding="async"${x.w ? ` width="${x.w}" height="${x.h}"` : ''}><figcaption class="small muted">${esc(x.t)}${x.ai ? ' · AI 연출' : ''}</figcaption></figure>`).join('')}</div></section>`;
 }
 
+/** 지점 화면 제목 — "건대 캐치볼 파티룸 — 건대 노래방 파티룸 · 최대 30명" (지점마다 가장 눈에 띄는 시설 하나) */
+export function roomTitle(s) {
+  const f = s.feat || {};
+  const zone = (f.zones || []).find((z) => /루프탑|테라스/.test(z));
+  const top = f.bbq?.on ? '바베큐' : f.pet?.on ? '애견동반' : zone || (f.console ? '게임기' : f.karaoke?.on ? '노래방' : f.projector ? '빔프로젝터' : '');
+  return `${nm(s)} 파티룸 — ${s.area} ${top ? top + ' ' : ''}파티룸${s.max ? ` · 최대 ${s.max}명` : ''}`;
+}
+
+/** 지역 화면 검색 설명 — 155자 안쪽으로, 지점 이름은 들어가는 만큼만 */
+function areaDesc(a, feats) {
+  const t = stats(a.list);
+  const head = `${a.name} 파티룸 ${a.list.length}곳`;
+  const facts = [t.from ? `${wonA(t.from)}부터` : '', t.maxMax ? `최대 ${t.maxMax}명` : '', feats.slice(0, 3).join('·')].filter(Boolean).join(', ');
+  const tail = '요금·인원·시설을 비교하고 네이버 예약으로 바로 예약하세요.';
+  const names = a.list.map(nm);
+  for (let k = Math.min(names.length, 6); k >= 0; k--) {
+    const list = k ? ` — ${names.slice(0, k).join(', ')}${names.length > k ? ' 등' : ''}` : '';
+    const out = `${head}${list}. ${facts ? facts + '. ' : ''}${tail}`;
+    if (out.length <= 155) return out;
+  }
+  return `${head}. ${tail}`;
+}
+
 export async function roomMeta(env, params, url, base = "") {
   const code = String(params.code || '').toUpperCase();
   const s = (await loadSpaces(env.DB)).find((x) => x.code === code);
@@ -223,8 +277,12 @@ export async function roomMeta(env, params, url, base = "") {
   if (s.feat?.bbq?.on) feats.push('바베큐');
   if (s.feat?.pet?.on) feats.push('애견 동반');
   if ((s.feat?.zones || []).length) feats.push(...s.feat.zones.slice(0, 2));
-  const desc = [`${s.region} ${s.area}`, s.base && s.max ? `기준 ${s.base}명 · 최대 ${s.max}명` : '', from ? `${won(from)}부터` : '', feats.join('·')]
-    .filter(Boolean).join(' | ') + (((s.booking || {}).ways || []).length ? ' — 요금 확인하고 호스트가 정한 방법으로 바로 예약하세요.' : ' — 요금 확인하고 네이버 예약으로 바로 잡으세요.');
+  if (s.feat?.console) feats.push('게임기');
+  if (s.feat?.projector) feats.push('빔프로젝터');
+  // 검색 설명 — 지점 이름과 동네·가까운 역이 들어가서 지점마다 달라요
+  const desc = roomDesc(s, feats);
+  const faq = roomFaq(s);
+  const themes = themesFor(s);
   let st = {};
   try { st = await getSettings(env.DB); } catch { st = {}; }
   const origin = base || '';
@@ -234,7 +292,8 @@ export async function roomMeta(env, params, url, base = "") {
   const sameName = s.area === s.region;
   const summary = `<nav class="crumb" aria-label="현재 위치" style="padding-top:22px"><a href="/">홈</a><span>›</span><a href="/locations">지역별 지점</a><span>›</span><a href="${esc(rp)}">${esc(s.region)}</a>${sameName ? '' : `<span>›</span><a href="${esc(ap)}">${esc(s.area)}</a>`}<span>›</span><b>${esc(s.name)}</b></nav>
 <h1 class="h1" style="margin-top:10px">${esc(s.name)} <span class="muted" style="font-size:.55em;font-weight:600">${esc(s.region)} ${esc(s.area)} 파티룸</span></h1>
-<p class="lead">${esc(s.addr || '')}${s.base && s.max ? ` · 기준 ${esc(s.base)}명, 최대 ${esc(s.max)}명` : ''}${s.info?.size ? ` · ${esc(s.info.size)}` : ''}${from ? ` · ${esc(won(from))}부터` : ''}</p>
+<p class="lead">${esc(addrOk(s) ? s.addr : `${s.region} ${s.area}`)}${s.base && s.max ? ` · 기준 ${esc(s.base)}명, 최대 ${esc(s.max)}명` : ''}${s.info?.size ? ` · ${esc(s.info.size)}` : ''}${from ? ` · ${esc(won(from))}부터` : ''}</p>
+<p>${esc(desc)}</p>
 ${all.length ? `<p class="muted">${all.map((f) => esc(f)).join(' · ')}</p>` : ''}
 ${s.intro ? String(s.intro).split(/\n\s*\n/).map((pg) => `<p style="margin-top:12px">${esc(pg.trim())}</p>`).join('') : ''}
 <section class="room-sec"><h2>예약하기</h2>${roomBookHtml(s)}</section>
@@ -242,12 +301,16 @@ ${s.intro ? String(s.intro).split(/\n\s*\n/).map((pg) => `<p style="margin-top:1
 ${gallerySsr(s)}
 ${detailSsr(s)}
 ${s.info?.route || s.info?.parking ? `<section class="room-sec"><h2>찾아오는 길</h2>${s.info.route ? `<p>${esc(s.info.route)}</p>` : ''}${s.info.parking ? `<p>${esc(s.info.parking)}</p>` : ''}</section>` : ''}
+${faq.length ? `<section class="room-sec" id="r-faq">${faqHtml(faq, `${nm(s)} 자주 묻는 질문`).replace('<h2 class="h3" style="margin-top:28px">', '<h2>')}</section>` : ''}
 ${roomGuideLinks(s)}
+${roomThemeLinks(s)}
 ${near ? `<p class="muted small" style="margin-top:10px">근처 다른 지점: ${near} · <a class="link" href="${esc(sameName ? rp : ap)}">${esc(s.area)} 파티룸 전체</a></p>` : ''}`;
   return {
-    title: `${String(s.name).replace(/\s*파티룸$/, '')} 파티룸 — ${s.region} ${s.area}`, desc, image: OG_ROOMS.has(s.code) ? ogImg(`room/${s.code}`) : photoKeys(s)[0] ? photoUrl(photoKeys(s)[0]) : '/assets/img/og.jpg', data: { space: publicSpace(s) },
-    keywords: [...new Set([`${s.area} 파티룸`, `${s.region} 파티룸`, `${s.area} 파티룸 대여`, `${s.name}`, '쏘플파티룸', ...all.slice(0, 4).map((f) => `${f} 파티룸`), ...(s.kw || []).slice(0, 8)])].join(', '),
-    jsonld: [roomJsonLd(origin, s, st), breadcrumbJsonLd(origin, [['홈', '/'], ['지역별 지점', '/locations'], [s.region, rp], ...(sameName ? [] : [[s.area, ap]]), [s.name, `/room/${s.code}`]])],
+    title: roomTitle(s), desc, image: OG_ROOMS.has(s.code) ? ogImg(`room/${s.code}`) : photoKeys(s)[0] ? photoUrl(photoKeys(s)[0]) : '/assets/img/og.jpg',
+    // 화면 스크립트도 같은 질문·테마를 그려요 (서버가 그린 글과 화면이 어긋나지 않게)
+    data: { space: publicSpace(s), faq, themes: themes.map((t) => ({ slug: t.slug, label: t.label, href: themePath(t) })), title: `${roomTitle(s)} | 쏘플파티룸` },
+    keywords: [...new Set([`${s.area} 파티룸`, `${s.region} 파티룸`, `${s.area} 파티룸 대여`, `${s.name}`, `${nm(s)} 파티룸`, '쏘플파티룸', ...all.slice(0, 4).map((f) => `${s.area} ${f} 파티룸`), ...(s.kw || []).slice(0, 8)])].join(', '),
+    jsonld: [roomJsonLd(origin, s, st, desc), breadcrumbJsonLd(origin, [['홈', '/'], ['지역별 지점', '/locations'], [s.region, rp], ...(sameName ? [] : [[s.area, ap]]), [s.name, `/room/${s.code}`]]), faqJsonLd(faq)].filter(Boolean),
     html: { '#roomRoot': summary },
   };
 }
@@ -263,18 +326,23 @@ export async function areaMeta(env, params, url, base = "") {
   const a = findArea(params.slug, spaces);
   if (!a) return null;
   const origin = base || '';
-  const names = a.list.map((s) => s.name).slice(0, 6).join(', ');
   const feats = [...new Set(a.list.flatMap((s) => featList(s)))].slice(0, 5);
   // 화면에 보이는 지점 카드는 랜덤 순서 (검색 설명·구조화 데이터는 늘 같은 순서로 둬요)
   const mixed = { ...a, list: shuffle(a.list) };
+  // 자주 묻는 질문 = 지역 안내 글의 질문 + 지점 데이터로 만든 질문 (같은 주제는 안내 글 쪽만)
+  const guide = areaGuidePairs(a);
+  const faq = [...guide, ...areaFaq(a, guide)];
+  // 이 지역에 있는 테마 (노래방 파티룸 · 바베큐 파티룸 …)
+  const ths = THEMES.filter((t) => themeList(t, a.list).length);
+  const themes = ths.length ? `<p class="muted small" style="margin-top:14px">${esc(a.name)}에서 조건으로 찾기: ${ths.map((t) => `<a class="link" href="${themePath(t)}">${esc(t.label)} ${themeList(t, a.list).length}곳</a>`).join(' · ')}</p>` : '';
   return {
-    title: `${a.name} 파티룸 ${a.list.length}곳 — 쏘플파티룸`, fullTitle: true,
-    desc: (areaGuideDesc(a) ? areaGuideDesc(a).slice(0, 150) + ' ' : '') + `${names}${a.list.length > 6 ? ' 등' : ''} ${a.list.length}곳의 요금·인원·시설을 비교하고 네이버 예약으로 바로 잡으세요.`,
-    keywords: [`${a.name} 파티룸`, `${a.name} 파티룸 대여`, `${a.name} 파티룸 추천`, `${a.name} 생일파티 장소`, `${a.name} 모임 장소`, a.kind === 'area' ? `${a.region} 파티룸` : '', '쏘플파티룸'].filter(Boolean).join(', '),
+    title: `${a.name} 파티룸 ${a.list.length}곳 — 요금·인원 비교 | 쏘플파티룸`, fullTitle: true,
+    desc: areaDesc(a, feats),
+    keywords: [`${a.name} 파티룸`, `${a.name} 파티룸 대여`, `${a.name} 파티룸 추천`, `${a.name} 생일파티 장소`, `${a.name} 모임 장소`, ...ths.slice(0, 4).map((t) => `${a.name} ${t.label}`), a.kind === 'area' ? `${a.region} 파티룸` : '', '쏘플파티룸'].filter(Boolean).join(', '),
     image: areaOg(a),
     data: { area: { kind: a.kind, name: a.name, region: a.region, codes: mixed.list.map((s) => s.code) } },
-    jsonld: [areaJsonLd(origin, a), breadcrumbJsonLd(origin, a.kind === 'area' ? [['홈', '/'], ['지역별 지점', '/locations'], [a.region, regionPath(a.region)], [a.name, areaPath(a.name)]] : [['홈', '/'], ['지역별 지점', '/locations'], [a.name, regionPath(a.name)]]), areaGuideFaq(a)].filter(Boolean),
-    html: { '#areaRoot': areaHtml(origin, mixed), '#areaChips': areaChipsHtml(spaces, a) },
+    jsonld: [areaJsonLd(origin, a), breadcrumbJsonLd(origin, a.kind === 'area' ? [['홈', '/'], ['지역별 지점', '/locations'], [a.region, regionPath(a.region)], [a.name, areaPath(a.name)]] : [['홈', '/'], ['지역별 지점', '/locations'], [a.name, regionPath(a.name)]]), faqJsonLd(faq)].filter(Boolean),
+    html: { '#areaRoot': areaHtml(origin, mixed, { faq, summary: summaryHtml(a.list, { title: `${a.name} 파티룸 한눈에 보기` }), themes }), '#areaChips': areaChipsHtml(spaces, a) },
   };
 }
 
@@ -338,6 +406,15 @@ async function baseOf(env, url) {
 export async function sitemap(context) {
   const { env, request } = context;
   const origin = await baseOf(env, new URL(request.url));
+  const urls = await sitemapUrls(env, origin);
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+    + urls.map((u) => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${esc(u.lastmod)}</lastmod>` : ''}${(u.imgs || []).map((i) => `<image:image><image:loc>${esc(i)}</image:loc></image:image>`).join('')}</url>`).join('\n')
+    + '\n</urlset>\n';
+  return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+}
+
+/** 사이트맵에 넣는 주소 목록 [{ loc, lastmod, imgs }] — IndexNow(검색엔진에 바로 알리기)도 같이 써요 */
+export async function sitemapUrls(env, origin) {
   const pages = ['/', '/rooms', '/locations', '/gallery', '/startup', '/host', '/academy', '/event', '/meetups', '/crew', '/community', '/play', '/live', '/live/requests', '/planner', '/mall', '/invite', '/membership', '/partners', '/corporate', '/guide', '/about', '/ceo',
     '/purpose-birthday', '/purpose-bridal', '/purpose-yearend', '/purpose-workshop', '/purpose-filming', '/purpose-reunion', '/terms', '/privacy', '/policy', '/host-terms'];
   const urls = pages.map((p) => ({ loc: origin + p }));
@@ -352,6 +429,9 @@ export async function sitemap(context) {
       // 지역·동네 화면의 갱신일 = 그 안 지점 정보가 마지막으로 바뀐 날
       const lastOf = (list) => list.map((s) => String(s.updated_at || '').slice(0, 10)).filter(Boolean).sort().pop() || '';
       for (const a of areaPaths(spaces)) urls.push({ loc: origin + a.path, lastmod: lastOf(spaces.filter((s) => (a.kind === 'region' ? s.region : s.area) === a.name)) });
+      // 테마별 파티룸 (노래방 · 바베큐 · 애견동반 …)
+      urls.push({ loc: origin + '/theme', lastmod: lastOf(spaces) });
+      for (const t of THEMES) { const l = themeList(t, spaces); if (l.length) urls.push({ loc: origin + themePath(t), lastmod: lastOf(l) }); }
       for (const s of spaces) {
         const up = (s.updated_at || '').slice(0, 10), ga = galleryAt(s);
         // 지점 사진(보정한 실제 공간 사진)도 이미지 검색에 함께 알려요
@@ -366,10 +446,7 @@ export async function sitemap(context) {
       for (const m of ms) urls.push({ loc: `${origin}/m/${m.id}` });
     }
   } catch { /* DB 연결 전이면 기본 페이지만 */ }
-  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
-    + urls.map((u) => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${esc(u.lastmod)}</lastmod>` : ''}${(u.imgs || []).map((i) => `<image:image><image:loc>${esc(i)}</image:loc></image:image>`).join('')}</url>`).join('\n')
-    + '\n</urlset>\n';
-  return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+  return urls;
 }
 
 /** RSS — 네이버 서치어드바이저 "RSS 제출"용. 행사·공지·팁·후기 글을 최근 순으로 */
