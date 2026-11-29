@@ -1,5 +1,5 @@
 // 관리자 — 한눈에 보기 · 신고 · 모임/파티팀 · 제휴 · 문의 · 회원 · 방문 인증 · 설정
-import { HttpError, str, int, url, nowIso, todayKST, addDays, randToken, parseJSON, likeSafe } from './util.js';
+import { HttpError, str, int, url, nowIso, todayKST, kstNow, addDays, randToken, parseJSON, likeSafe } from './util.js';
 import { getSettings, saveSettings, DEFAULTS, notiStmt, badgeStmt, getMeta } from './db.js';
 import { hashPw } from './ctx.js';
 import { loadSpaces } from './spaces.js';
@@ -224,6 +224,19 @@ export function register(route) {
   });
 
   /* ---------------- 문의함 ---------------- */
+  // 메모 날짜 자동 표기 — 이번에 새로 쓴 줄 앞에 입력한 날짜·시각(한국 시간)을 붙여요. 이미 있던 줄, 이미 날짜가 붙은 줄은 그대로
+  const stampMemo = (oldMemo, memo) => {
+    if (!memo) return memo;
+    const had = new Set(String(oldMemo || '').split('\n').map((x) => x.trim()).filter(Boolean));
+    const k = kstNow();
+    const p = (n) => String(n).padStart(2, '0');
+    const tag = `[${String(k.getUTCFullYear()).slice(2)}.${p(k.getUTCMonth() + 1)}.${p(k.getUTCDate())} ${p(k.getUTCHours())}:${p(k.getUTCMinutes())}]`;
+    return memo.split('\n').map((line) => {
+      const t = line.trim();
+      if (!t || had.has(t) || /^\[\d{2}\.\d{2}\.\d{2} \d{2}:\d{2}\]/.test(t)) return line;
+      return `${tag} ${t}`;
+    }).join('\n').slice(0, 1000);
+  };
   route('GET', '/api/admin/inquiries', async (c) => {
     await c.needAdmin();
     const st = ['new', 'read', 'done', 'all'].includes(c.q.get('status')) ? c.q.get('status') : 'all';
@@ -234,7 +247,10 @@ export function register(route) {
     await c.needAdmin();
     const b = await c.body();
     const st = ['new', 'read', 'done'].includes(b.status) ? b.status : 'read';
-    await c.db.prepare('UPDATE inquiries SET status = ?, memo = ? WHERE id = ?').bind(st, str(b.memo, { max: 1000, multiline: true }) || null, int(c.params.id, { min: 1 })).run();
+    const id = int(c.params.id, { min: 1 });
+    const prev = await c.db.prepare('SELECT memo FROM inquiries WHERE id = ?').bind(id).first();
+    const memo = stampMemo(prev ? prev.memo : '', str(b.memo, { max: 1000, multiline: true }));
+    await c.db.prepare('UPDATE inquiries SET status = ?, memo = ? WHERE id = ?').bind(st, memo || null, id).run();
     return { ok: true };
   });
 

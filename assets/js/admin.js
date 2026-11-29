@@ -2172,7 +2172,7 @@ async function run(env) {
     main.innerHTML = hd('문의함', '제휴·협업, 기업·단체 행사, 공간 입점 상담이 여기로 와요. 접수일로부터 1년이 지나면 자동으로 지워져요.')
       + `<div class="a-tools">${seg('iqSt', [['all', '전체'], ['new', '새 문의'], ['read', '확인 중'], ['done', '처리 끝']], IQ.status)}</div>
       <div class="a-card">${d.items.map((q) => `<div class="rp"><div><div class="row wrap-ok" style="gap:6px">${B(ST[q.status][0], ST[q.status][1])}${B('ink', q.kindLabel)}<span class="small muted">${when(q.created_at)}</span></div>
-          <div style="margin-top:6px"><b>${esc(q.name || '')}</b>${q.org ? ` · ${esc(q.org)}` : ''} · <span class="mono">${esc(q.contact || '')}</span></div><div class="q">${esc(q.body || '')}</div>${q.memo ? `<p class="small" style="margin-top:6px"><b>메모</b> ${esc(q.memo)}</p>` : ''}</div>
+          <div style="margin-top:6px"><b>${esc(q.name || '')}</b>${q.org ? ` · ${esc(q.org)}` : ''} · <span class="mono">${esc(q.contact || '')}</span></div><div class="q">${esc(q.body || '')}</div>${q.memo ? `<p class="small" style="margin-top:6px;white-space:pre-wrap"><b>메모</b> ${esc(q.memo)}</p>` : ''}</div>
           <div class="a-acts"><button class="btn btn-line btn-sm" type="button" data-iq="${q.id}">메모 · 상태</button></div></div>`).join('') || '<div class="a-empty">문의가 없어요.</div>'}</div>`;
     onSeg(main, 'iqSt', (v) => { IQ.status = v; inquiries(); });
     main.onclick = (e) => {
@@ -2182,7 +2182,7 @@ async function run(env) {
         title: `${q.kindLabel} · ${q.name || ''}`,
         body: `<div class="q" style="background:var(--fog);border-radius:10px;padding:12px;white-space:pre-wrap">${esc(q.body || '')}</div><p class="small" style="margin-top:8px">연락처 <span class="mono">${esc(q.contact || '')}</span></p>
           <div class="field" style="margin-top:14px"><span class="label">상태</span>${seg('iqS', [['new', '새 문의'], ['read', '확인 중'], ['done', '처리 끝']], q.status === 'new' ? 'read' : q.status)}</div>
-          <div class="field"><label class="label" for="iqMemo">메모</label><textarea class="textarea" id="iqMemo" maxlength="1000" style="min-height:90px" placeholder="예) 10/12 전화 상담, 견적 보냄">${esc(q.memo || '')}</textarea></div>`,
+          <div class="field"><label class="label" for="iqMemo">메모</label><textarea class="textarea" id="iqMemo" maxlength="1000" style="min-height:90px" placeholder="예) 전화 상담, 견적 보냄">${esc(q.memo || '')}${q.memo ? '\n' : ''}</textarea><p class="small muted" style="margin-top:6px">한 줄에 메모 하나씩 써 주세요. 저장하면 새로 쓴 줄 앞에 [26.11.29 16:20]처럼 입력한 날짜·시각이 자동으로 붙어요.</p></div>`,
         foot: '<button class="btn btn-soft" data-x>닫기</button><button class="btn btn-ink" type="button" id="iqGo">저장</button>',
       });
       let st = q.status === 'new' ? 'read' : q.status;
