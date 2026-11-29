@@ -45,6 +45,7 @@ function head(base, st, spaces) {
     '- 예약 방법: 지점 화면에서 날짜와 패키지를 고르면 네이버 예약으로 이어져 바로 예약·결제해요. 호스트가 직접 운영하는 지점은 호스트가 정한 방법으로 예약해요.',
     '- 숙박 목적으로는 이용할 수 없어요.',
     minors ? `- 미성년자 이용: 지점마다 달라요. 대부분 지점은 "${minors}"` : null,
+    '- 제휴·협업·창업 문의 이메일: vfixer@naver.com',
     st['cs.phone'] ? `- 고객센터: ${st['cs.phone']}${st['cs.hours'] ? ` (${st['cs.hours']})` : ''}` : null,
     `- 창업자: 최시준 — ${BRAND_FACTS.founderDesc}`,
     '',

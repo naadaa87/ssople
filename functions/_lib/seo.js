@@ -137,7 +137,7 @@ export function orgJsonLd(origin, st = {}) {
     slogan: '사람들의 시간과 즐거움을 기억하는 공간',
     knowsAbout: ['파티룸', '공간대여', '파티룸 창업', '공실 활용', '무인 공간 운영'],
     founder: { '@type': 'Person', name: '최시준', jobTitle: '쏘플파티룸 창업자·대표', description: BRAND_FACTS.founderDesc, url: origin + '/ceo', sameAs: ['https://choisijun.com'] },
-    contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer service', telephone: tel, availableLanguage: 'Korean', hoursAvailable: hoursSpec(st['cs.hours']) }],
+    contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer service', telephone: tel, availableLanguage: 'Korean', hoursAvailable: hoursSpec(st['cs.hours']) }, { '@type': 'ContactPoint', contactType: 'partnerships', name: '제휴·협업·창업 문의', email: 'vfixer@naver.com', availableLanguage: 'Korean' }],
     sameAs: same.length ? same : undefined,
   };
 }

@@ -1172,6 +1172,9 @@ select.sb-input { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .ft-cs { margin-top: 18px; }
 .ft-cs b { display: block; font-family: var(--display); font-weight: 800; letter-spacing: -0.02em; font-size: 28px; color: #fff; }
 .ft-cs span { color: rgba(255, 255, 255, .55); }
+.ft-mail { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.ft-mail span { color: rgba(255, 255, 255, .55); font-size: 13px; }
+.ft-mail a { color: #fff; font-weight: 700; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
 .ft-brand .btn-kakao { box-shadow: none; }
 .ft-col h4 { font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 12px; }
 .ft-col a { display: block; padding: 4px 0; color: rgba(255, 255, 255, .62); }
