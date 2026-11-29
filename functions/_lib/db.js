@@ -346,6 +346,7 @@ export const DEFAULTS = {
   'cs.phone': '1544-3523',
   'cs.hours': '월~목 10:00~19:00 · 금~일 10:00~22:00',
   'kakao.url': 'http://pf.kakao.com/_mufLd/chat',
+  'kakao.partner_url': 'http://pf.kakao.com/_BwNnK/chat',   // 쏘플 파트너 채널 — 창업·입점·호스트센터·제휴 문의
   'sns.instagram': 'https://www.instagram.com/ssople_partyroom',
   'sns.blog': '',
   'sns.youtube': '',

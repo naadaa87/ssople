@@ -12,7 +12,7 @@
 
   // 카카오톡 채널 주소는 관리자 설정 값으로
   SP.site().then((d) => {
-    const u = d && d.settings && d.settings['kakao.url'];
+    const u = d && d.settings && (d.settings['kakao.partner_url'] || d.settings['kakao.url']);   // 호스트 문의는 쏘플 파트너 채널로
     if (u && /^https?:\/\//.test(u)) $$('[data-kakao]').forEach((a) => { a.href = u; });
   }).catch(() => {});
 

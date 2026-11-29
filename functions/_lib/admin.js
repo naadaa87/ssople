@@ -376,7 +376,7 @@ export function register(route) {
       if (!(k in DEFAULTS)) continue;
       let s = typeof v === 'string' ? v : JSON.stringify(v);
       if (s.length > 4000) throw new HttpError(400, `${k} 값이 너무 길어요.`);
-      if (/^(link|sns)\./.test(k) || k === 'kakao.url' || k === 'site.notice_link') {
+      if (/^(link|sns)\./.test(k) || k === 'kakao.url' || k === 'kakao.partner_url' || k === 'site.notice_link') {
         s = s.trim();
         if (s && !/^https?:\/\//.test(s) && !s.startsWith('/')) throw new HttpError(400, '링크는 https:// 로 시작해야 해요.');
       }
