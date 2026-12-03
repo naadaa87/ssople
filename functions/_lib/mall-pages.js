@@ -113,9 +113,12 @@ ${arts ? `<h2 class="h3" style="margin-top:36px">읽어 보면 좋은 글</h2><d
 </ul></div>
 </div></section>`;
 
-  const lead1 = g.lead.split('. ')[0].replace(/\.$/, '') + '.';
-  let desc = `${lead1} 쏘플이 고른 ${list.length}가지를 ${kind === 'set' ? '분류별로 ' : ''}모았어요. 마음에 드는 상품은 쿠팡에서 바로 주문해요.`;
-  if (desc.length > 155) desc = `${g.label} ${list.length}가지 — ${g.tail}. 쏘플이 골라 모았고, 마음에 드는 상품은 쿠팡에서 바로 주문해요.`;
+  // 검색 설명 — 「○○ N가지.」 + 첫 문장부터 155자 안에 들어가는 만큼 + 주문 안내
+  const head = `${g.label} ${list.length}가지. `, tailTx = ' 마음에 드는 상품은 쿠팡에서 바로 주문해요.';
+  const sents = g.lead.split(/(?<=\.)\s+/);
+  let mid = '';
+  for (const x of sents) { if ((head + mid + (mid ? ' ' : '') + x + tailTx).length > 155) break; mid += (mid ? ' ' : '') + x; }
+  const desc = mid ? head + mid + tailTx : `${head}${g.tail}. 쏘플이 골라 모았고, 마음에 드는 상품은 쿠팡에서 바로 주문해요.`;
   const title = `${g.label} 추천 ${list.length}가지 — ${g.tail} | 쏘플파티몰`;
   return {
     title, fullTitle: true, desc,
