@@ -13,7 +13,7 @@ import { OG_ROOMS, OG_AREAS, ogImg } from './og.js';
 import { publicGallery, photoKeys, galleryAt, isReal, galleryRaw } from './gallery.js';
 import { homeBlocks, roomsBlocks, locationsBlocks, areaChipsHtml, roomPriceHtml, roomBookHtml, nearRoomsHtml, galleryBlocks, roomCardHtml } from './ssr-lists.js';
 import { edgeServe, contentVersion, setEdge, normQuery, assetTag } from './edge.js';
-import { loadMall, mallBlocks } from './mall.js';
+import { loadMall, mallBlocks, MALL_DISCLOSURE } from './mall.js';
 import { mallHomeExtras, magStrip, roomStrip, purposeStrip, plannerStrip, homeStrip, mallViews } from './mall-pages.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -213,8 +213,9 @@ async function buildStatic(context, tpl) {
   for (const [sel, htmlStr] of Object.entries(blocks || {})) rw.on(sel, { element(el) { el.setInnerContent(htmlStr, { html: true }); } });
   if (strip && stripAt === 'mag') {
     // 글 본문 끝, 자주 묻는 질문 앞에 (질문이 없는 글은 본문 맨 끝에)
+    // 글 첫 부분에도 대가성 문구를 보여 줘요 (공정위 심사지침 — 게시물 제목이나 첫 부분에, 본문과 구분되게)
     let done = false;
-    rw.on('.mag-body', { element(el) { el.onEndTag((end) => { if (!done) end.before(strip, { html: true }); }); } })
+    rw.on('.mag-body', { element(el) { el.prepend(`<p class="ml-ad ml-ad-top">${MALL_DISCLOSURE}</p>`, { html: true }); el.onEndTag((end) => { if (!done) end.before(strip, { html: true }); }); } })
       .on('.mag-body .mag-faq', { element(el) { if (!done) { done = true; el.before(strip, { html: true }); } } });
   } else if (strip) rw.on(stripAt, { element(el) { el.after(strip, { html: true }); } });
   // 개인정보처리방침 — GA4를 켰으면 서버에서부터 GA 사용 안내를 보이게 (스크립트를 안 읽는 로봇·화면에도 맞는 문구가 나가게)

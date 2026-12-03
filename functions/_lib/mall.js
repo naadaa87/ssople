@@ -150,9 +150,9 @@ export function pickItems(rows, { sets = [], cats = [], n = 8 } = {}) {
  */
 export function mallStrip(list, { title, sub = '', more = null, at = '' } = {}) {
   if (!list || list.length < 3) return '';
-  return `<section class="ml-strip" aria-label="${esc(title)}"><div class="ml-strip-hd"><div><h2 class="h3">${icon('bag')}${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>${more ? `<a class="ml-strip-more" href="${esc(more[0])}">${esc(more[1])}${icon('chev-r', 'sm')}</a>` : ''}</div>
-<div class="ml-strip-row">${list.map((p) => mallMini(p, at)).join('')}</div>
-<p class="ml-strip-disc">${esc(MALL_DISCLOSURE)}</p></section>`;
+  // 대가성 문구는 상품보다 위에 둬요 (쿠팡 파트너스 「경제적 이해관계 표시 가이드」 — 광고 배너·링크·이미지 아래에 적는 것은 가이드 위반)
+  return `<section class="ml-strip" aria-label="${esc(title)}"><p class="ml-ad">${esc(MALL_DISCLOSURE)}</p><div class="ml-strip-hd"><div><h2 class="h3">${icon('bag')}${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>${more ? `<a class="ml-strip-more" href="${esc(more[0])}">${esc(more[1])}${icon('chev-r', 'sm')}</a>` : ''}</div>
+<div class="ml-strip-row">${list.map((p) => mallMini(p, at)).join('')}</div></section>`;
 }
 
 /** 쿠팡에서 더 찾아보기 링크 (쿠팡 검색·기획전으로 가는 파트너스 링크) */
@@ -165,9 +165,10 @@ export function moreLinks(links, at = '') {
 export function coupangBox(w, { title = '찾는 물건이 없다면, 쿠팡에서 바로 찾아보세요' } = {}) {
   if (!w || (!w.search && !w.carousel)) return '';
   const c = w.carousel;
+  // 쿠팡이 준 태그 그대로 넣어요 (크기·모양을 바꾸지 않아요). 배너는 680px 고정이라 좁은 화면에서는 보여 주지 않아요.
   const search = w.search ? `<iframe class="ml-cp-search" src="${esc(w.search)}" title="쿠팡 검색" width="100%" height="75" loading="lazy" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe>` : '';
-  const banner = c ? `<div class="ml-cp-banner" data-w="${c.width}" data-h="${c.height}" style="max-width:${c.width}px;aspect-ratio:${c.width}/${c.height}"><iframe src="https://ads-partners.coupang.com/widgets.html?id=${c.id}&amp;template=carousel&amp;trackingCode=${esc(c.trackingCode)}&amp;subId=&amp;width=${c.width}&amp;height=${c.height}&amp;tsource=" title="쿠팡 추천 상품" width="${c.width}" height="${c.height}" loading="lazy" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe></div>` : '';
-  return `<div class="ml-cp"><h2 class="h3">${esc(title)}</h2><p class="ml-cp-sub">아래 검색창과 추천 상품은 쿠팡이 제공하는 화면이에요. 검색하면 쿠팡으로 이동해요.</p>${search}${banner}<p class="ml-strip-disc">${esc(MALL_DISCLOSURE)}</p></div>`;
+  const banner = c ? `<div class="ml-cp-banner"><iframe src="https://ads-partners.coupang.com/widgets.html?id=${c.id}&amp;template=carousel&amp;trackingCode=${esc(c.trackingCode)}&amp;subId=&amp;width=${c.width}&amp;height=${c.height}&amp;tsource=" title="쿠팡 추천 상품" width="${c.width}" height="${c.height}" loading="lazy" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe></div>` : '';
+  return `<div class="ml-cp"><p class="ml-ad">${esc(MALL_DISCLOSURE)}</p><h2 class="h3">${esc(title)}</h2><p class="ml-cp-sub">아래 검색창과 추천 상품은 쿠팡이 제공하는 화면이에요. 검색하면 쿠팡으로 이동해요.</p>${search}${banner}</div>`;
 }
 
 /** 분류별 상품 구역 — links: 분류마다 붙일 「쿠팡에서 더 찾아보기」 */
@@ -212,7 +213,7 @@ export function mallBlocks(items, { season = null, faqHtml = '', links = [], wid
     if (ss.length && picks.length >= 4) {
       seasonHtml = `<div class="ml-season"><div class="ml-season-hd"><div><span class="eyebrow">지금 많이 찾아요</span><h2 class="h2">${esc(season.title)}</h2><p>${esc(season.desc)}</p></div>
 <div class="chips">${ss.map((s) => `<a class="chip" href="${setPath(s)}">${icon(s.icon, 'sm')}${esc(s.name)} <span class="n">${list.filter((p) => p.tags.includes(s.id)).length}</span></a>`).join('')}</div></div>
-<div class="ml-strip-row">${picks.map((p) => mallMini(p, 'mall-season')).join('')}</div>${moreLinks(links.filter((l) => l.top), 'mall-season')}</div>`;
+<p class="ml-ad">${esc(MALL_DISCLOSURE)}</p><div class="ml-strip-row">${picks.map((p) => mallMini(p, 'mall-season')).join('')}</div>${moreLinks(links.filter((l) => l.top), 'mall-season')}</div>`;
     }
   }
   return { '#mallRoot': secs, '#mallSets': sets, '#mallChips': chips, '#mallTotal': String(list.length), '#mallCatN': String(catN), '#mallSeason': seasonHtml, '#mallFaq': faqHtml, '#mallCoupang': coupangBox(widgets) };

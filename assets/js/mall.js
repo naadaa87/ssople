@@ -99,16 +99,6 @@
     $$('.ml-sec', root).forEach((s) => io.observe(s));
   }
 
-  // 쿠팡 다이나믹 배너(680px)를 좁은 화면 너비에 맞춰 줄여 보여 줘요
-  function fitBanner() {
-    $$('.ml-cp-banner').forEach((b) => {
-      const w = Number(b.dataset.w) || 680, f = $('iframe', b);
-      if (f) f.style.transform = `scale(${Math.min(1, b.clientWidth / w)})`;
-    });
-  }
-  fitBanner();
-  window.addEventListener('resize', fitBanner);
-
   ensure().then(() => {
     // 주소에 ?q=풍선 처럼 찾는 말이 있으면 바로 걸러 보여 줘요
     const q = new URLSearchParams(location.search).get('q');
