@@ -14,6 +14,7 @@ import { publicGallery, photoKeys, galleryAt, isReal, galleryRaw } from './galle
 import { homeBlocks, roomsBlocks, locationsBlocks, areaChipsHtml, roomPriceHtml, roomBookHtml, nearRoomsHtml, galleryBlocks, roomCardHtml } from './ssr-lists.js';
 import { edgeServe, contentVersion, setEdge, normQuery, assetTag } from './edge.js';
 import { loadMall, mallBlocks } from './mall.js';
+import { mallHomeExtras, magStrip, roomStrip, purposeStrip, plannerStrip, homeStrip, mallViews } from './mall-pages.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const LS = new RegExp(String.fromCharCode(0x2028), 'g');
@@ -75,6 +76,8 @@ export async function renderPage(context, template, metaFn) {
       },
     });
   for (const [sel, htmlStr] of Object.entries(injected)) rw.on(sel, { element(el) { el.setInnerContent(htmlStr, { html: true }); } });
+  // 화면 틀의 자리 뒤에 덧붙이는 조각 (쏘플파티몰 추천 줄처럼, 화면 스크립트가 다시 그리지 않는 자리)
+  for (const [sel, htmlStr] of Object.entries(meta?.after || {})) if (htmlStr) rw.on(sel, { element(el) { el.after(htmlStr, { html: true }); } });
   const out = rw.transform(tpl);
   const headers = new Headers(out.headers);
   headers.set('cache-control', 'public, max-age=60');
@@ -169,9 +172,25 @@ async function buildStatic(context, tpl) {
         lists = { name: `${pk.label}에 잘 맞는 쏘플파티룸`, list: match };
       }
     }
-    // 쏘플파티몰 — 상품 카드를 서버가 미리 그려요 (손님 화면은 mall.js 가 거르기만 해요)
-    if (context.env.DB && page === '/mall') blocks = mallBlocks(await loadMall(context.env.DB));
+    // 쏘플파티몰 — 상품 카드·이번 달 준비물·자주 묻는 질문을 서버가 미리 그려요 (손님 화면은 mall.js 가 찾기·기록만 해요)
+    if (context.env.DB && page === '/mall') {
+      const rows = await loadMall(context.env.DB);
+      const ex = mallHomeExtras(rows, siteBase(url, st, await domainLive(context.env)), Number(todayKST().slice(5, 7)));
+      blocks = mallBlocks(rows, ex);
+      if (blocks) for (const j of ex.jsonld) extra += jsonLdTag(j);
+    }
   } catch { blocks = null; }
+  // 쏘플파티몰 추천 줄 — 파티 가이드 글·목적별 화면·준비물 체크리스트 아래에 그 화면에 맞는 상품 몇 가지를 붙여요
+  let strip = '', stripAt = '';
+  try {
+    if (context.env.DB) {
+      const mag = page.match(/^\/magazine\/([a-z0-9-]+)$/);
+      if (mag) { strip = magStrip(await loadMall(context.env.DB), mag[1]); stripAt = 'mag'; }
+      else if (page.startsWith('/purpose-')) { strip = purposeStrip(await loadMall(context.env.DB), page.slice(9)); stripAt = '#pRooms'; }
+      else if (page === '/planner') { strip = plannerStrip(await loadMall(context.env.DB)); stripAt = '#check'; }
+      else if (page === '/' || page === '/index') { strip = homeStrip(await loadMall(context.env.DB), Number(todayKST().slice(5, 7))); stripAt = '.ml-home'; }
+    }
+  } catch { strip = ''; }
   const base = siteBase(url, st, await domainLive(context.env));
   if (lists) extra += jsonLdTag({ '@context': 'https://schema.org', '@type': 'ItemList', name: lists.name, numberOfItems: lists.list.length, itemListElement: lists.list.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: `쏘플파티룸 ${s.name}`, url: `${base}/room/${s.code}` })) });
   // 브랜드 이야기 — 이 화면이 쏘플파티룸 회사 소개라는 걸 검색엔진에 알려요
@@ -192,6 +211,12 @@ async function buildStatic(context, tpl) {
     .on('link[rel="canonical"]', { element(el) { if (!el.getAttribute('href')) el.setAttribute('href', here); } })
     .on('head', { element(el) { if (extra) el.append(extra, { html: true }); } });
   for (const [sel, htmlStr] of Object.entries(blocks || {})) rw.on(sel, { element(el) { el.setInnerContent(htmlStr, { html: true }); } });
+  if (strip && stripAt === 'mag') {
+    // 글 본문 끝, 자주 묻는 질문 앞에 (질문이 없는 글은 본문 맨 끝에)
+    let done = false;
+    rw.on('.mag-body', { element(el) { el.onEndTag((end) => { if (!done) end.before(strip, { html: true }); }); } })
+      .on('.mag-body .mag-faq', { element(el) { if (!done) { done = true; el.before(strip, { html: true }); } } });
+  } else if (strip) rw.on(stripAt, { element(el) { el.after(strip, { html: true }); } });
   // 개인정보처리방침 — GA4를 켰으면 서버에서부터 GA 사용 안내를 보이게 (스크립트를 안 읽는 로봇·화면에도 맞는 문구가 나가게)
   // 설정에 따라 보이는 문단 (data-if="키=값") — 호스트 이용 안내의 노출 기간 문구처럼
   rw.on('[data-if]', { element(el) { const [k, v] = String(el.getAttribute('data-if') || '').split('='); if (String(st[k] ?? '') === v) el.removeAttribute('hidden'); else el.setAttribute('hidden', ''); } });
@@ -267,6 +292,11 @@ function areaDesc(a, feats) {
   return `${head}. ${tail}`;
 }
 
+/** 지점 화면 아래 쏘플파티몰 추천 줄 (화면 스크립트가 다시 그리는 #roomRoot 바깥에 둬요) */
+async function roomMallHtml(env, s) {
+  try { const h = roomStrip(await loadMall(env.DB), s); return h ? `<div class="wrap room-mall">${h}</div>` : ''; } catch { return ''; }
+}
+
 export async function roomMeta(env, params, url, base = "") {
   const code = String(params.code || '').toUpperCase();
   const s = (await loadSpaces(env.DB)).find((x) => x.code === code);
@@ -312,6 +342,7 @@ ${near ? `<p class="muted small" style="margin-top:10px">근처 다른 지점: $
     keywords: [...new Set([`${s.area} 파티룸`, `${s.region} 파티룸`, `${s.area} 파티룸 대여`, `${s.name}`, `${nm(s)} 파티룸`, '쏘플파티룸', ...all.slice(0, 4).map((f) => `${s.area} ${f} 파티룸`), ...(s.kw || []).slice(0, 8)])].join(', '),
     jsonld: [roomJsonLd(origin, s, st, desc), breadcrumbJsonLd(origin, [['홈', '/'], ['지역별 지점', '/locations'], [s.region, rp], ...(sameName ? [] : [[s.area, ap]]), [s.name, `/room/${s.code}`]]), faqJsonLd(faq)].filter(Boolean),
     html: { '#roomRoot': summary },
+    after: { '#roomRoot': await roomMallHtml(env, s) },
   };
 }
 
@@ -432,6 +463,10 @@ export async function sitemapUrls(env, origin) {
       // 테마별 파티룸 (노래방 · 바베큐 · 애견동반 …)
       urls.push({ loc: origin + '/theme', lastmod: lastOf(spaces) });
       for (const t of THEMES) { const l = themeList(t, spaces); if (l.length) urls.push({ loc: origin + themePath(t), lastmod: lastOf(l) }); }
+      // 쏘플파티몰 준비물 화면 (/mall/home-party · /mall/board-games …)
+      const mallRows = await loadMall(env.DB);
+      const mallAt = mallRows.map((r) => String(r.updated_at || '').slice(0, 10)).filter(Boolean).sort().pop() || '';
+      for (const v of mallViews(mallRows)) urls.push({ loc: origin + v.path, lastmod: mallAt });
       for (const s of spaces) {
         const up = (s.updated_at || '').slice(0, 10), ga = galleryAt(s);
         // 지점 사진(보정한 실제 공간 사진)도 이미지 검색에 함께 알려요

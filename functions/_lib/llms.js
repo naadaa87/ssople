@@ -10,6 +10,8 @@ import { GAMES } from './games-index.js';
 import { THEMES, themeList, themePath } from './themes.js';
 import { nm, won, addrOk, locality, station, stats, areaFaq } from './answers.js';
 import { edgeServe, contentVersion, setEdge } from './edge.js';
+import { loadMall } from './mall.js';
+import { mallLlmsLines, mallLlmsFull } from './mall-pages.js';
 
 const COLS = ['월~목', '금', '토', '일'];
 const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -53,7 +55,7 @@ function head(base, st, spaces) {
   return lines.filter((l) => l !== null);
 }
 
-export function llmsText(base, st, spaces) {
+export function llmsText(base, st, spaces, mall = []) {
   const out = head(base, st, spaces);
   out.push('', '## 지점 찾기', '',
     `- [지점 찾기](${base}/rooms): 지역, 날짜, 인원, 노래방·바베큐·반려견 동반 같은 조건으로 지점을 골라 요금과 시설을 비교해요.`,
@@ -72,6 +74,12 @@ export function llmsText(base, st, spaces) {
   for (const s of spaces) out.push(roomLine(base, s));
   out.push('', '## 파티 가이드', '');
   for (const m of MAGAZINE) out.push(`- [${m.title}](${base}/magazine/${m.slug}): ${clean(m.desc)}`);
+  if (mall.length) {
+    out.push('', '## 쏘플파티몰 (파티 준비물)', '',
+      `쏘플파티룸이 고른 파티 준비물 ${mall.length}가지를 장소·모임·분류별로 모아 둔 곳이에요. 주문·결제·배송은 쿠팡에서 하고, 쏘플파티몰은 쿠팡 파트너스 활동으로 수수료를 받아요.`, '',
+      `- [쏘플파티몰](${base}/mall): 전체 상품과 장소별·모임별 준비물`);
+    out.push(...mallLlmsLines(mall, base));
+  }
   out.push('', '## 쏘플창업 · 호스트', '',
     `- [쏘플창업](${base}/startup): 비어 있는 공간을 파티룸으로 여는 창업 안내와 창업 문의예요.`,
     `- [호스트 입점](${base}/host): 운영 중인 파티룸을 쏘플에 등록하는 구독형·위탁형 안내예요.`,
@@ -80,7 +88,6 @@ export function llmsText(base, st, spaces) {
   out.push('', '## Optional', '',
     `- [자세한 지점 정보 (llms-full.txt)](${base}/llms-full.txt): 지점별 주소, 패키지별 요금, 시설, 주차, 이용 기준을 모두 적은 파일이에요.`,
     `- [파티게임 센터](${base}/games): ${GAMES.length}가지 파티게임을 TV와 폰으로 함께해요.`,
-    `- [쏘플파티몰](${base}/mall): 홈파티·캠핑·한강 피크닉까지 파티 준비물을 모았어요.`,
     `- [온라인 파티룸](${base}/live): 링크 하나로 모여 노는 온라인 파티 공간이에요.`,
     `- [사이트맵](${base}/sitemap.xml)`);
   return out.join('\n') + '\n';
@@ -123,7 +130,7 @@ function roomBlock(base, s) {
   return L.join('\n');
 }
 
-export function llmsFullText(base, st, spaces) {
+export function llmsFullText(base, st, spaces, mall = []) {
   const out = head(base, st, spaces);
   out.push('', '## 지점별 정보', '', '요금은 기준 인원 금액이고 최종 금액과 빈 시간은 예약 화면(대부분 네이버 예약)이 기준이에요.', '');
   for (const s of spaces) out.push(roomBlock(base, s), '');
@@ -143,6 +150,10 @@ export function llmsFullText(base, st, spaces) {
     if (!l.length) continue;
     out.push(`### ${t.label} (${l.length}곳) — ${base}${themePath(t)}`, '', t.lead, ...t.intro.map(clean), `- 지점: ${l.map(nm).join(', ')}`, '');
   }
+  if (mall.length) {
+    out.push('## 쏘플파티몰 준비물 안내', '', `쏘플파티룸이 고른 파티 준비물 ${mall.length}가지예요. 주문·결제·배송은 쿠팡에서 하고, 가격은 쿠팡 화면이 기준이에요. 쏘플파티몰은 쿠팡 파트너스 활동으로 수수료를 받아요.`, '');
+    out.push(...mallLlmsFull(mall, base));
+  }
   return out.join('\n') + '\n';
 }
 
@@ -153,10 +164,10 @@ export async function llmsResponse(context, full) {
   setEdge(url, env);
   const cv = await contentVersion();
   const build = async () => {
-    let st = {}, spaces = [];
-    try { if (env.DB) { await ensureSchema(env); st = await getSettings(env.DB); spaces = await loadSpaces(env.DB); } } catch { /* 기본 안내만 */ }
+    let st = {}, spaces = [], mall = [];
+    try { if (env.DB) { await ensureSchema(env); st = await getSettings(env.DB); spaces = await loadSpaces(env.DB); mall = await loadMall(env.DB); } } catch { /* 기본 안내만 */ }
     const base = siteBase(url, st, await domainLive(env));
-    const body = full ? llmsFullText(base, st, spaces) : llmsText(base, st, spaces);
+    const body = full ? llmsFullText(base, st, spaces, mall) : llmsText(base, st, spaces, mall);
     return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=600', 'x-robots-tag': 'noindex' } });
   };
   return edgeServe(context, `txt/${full ? 'llms-full' : 'llms'}#${cv}`, build, { ttl: 300, swr: 3600 });

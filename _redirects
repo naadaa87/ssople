@@ -30,6 +30,9 @@
 /126 /locations 301
 /99 /locations 301
 /video /about 301
+/brand /about 301
+/company /about#company 301
+/history /about#history 301
 
 # 서치 콘솔에 '찾을 수 없음(404)'으로 잡힌 옛 아임웹 주소 (2026-11 색인 보고서 기준) → 가장 가까운 새 화면
 /eventboard /event 301

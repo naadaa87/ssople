@@ -334,6 +334,21 @@
     if (ev) SP.ga(ev, { link_url: h, page_path: location.pathname });
   });
 
+  /* ---------------- 쏘플파티몰 — 쿠팡으로 나가는 링크 ---------------- */
+  // 어느 화면에서든 「쿠팡에서 보기」를 누르면 누른 수만 기록해요 (누가 눌렀는지는 남기지 않아요)
+  document.addEventListener('click', (e) => {
+    const m = e.target.closest('a[data-mall], a[data-mall-link]');
+    if (!m) return;
+    const at = m.dataset.mallAt || '';
+    if (m.dataset.mall) {
+      const body = JSON.stringify({ id: Number(m.dataset.mall) });
+      try { if (!(navigator.sendBeacon && navigator.sendBeacon('/api/mall/click', new Blob([body], { type: 'text/plain' })))) fetch('/api/mall/click', { method: 'POST', body, keepalive: true }).catch(() => {}); } catch { /* 무시 */ }
+      const c = m.closest('.ml-card');
+      const name = c ? (c.querySelector('.ml-name') || {}).textContent : (m.querySelector('b') || {}).textContent;
+      SP.ga('click_mall', { item_id: m.dataset.mall, item_name: name || '', item_category: c ? c.dataset.cat : '', placement: at, page_path: location.pathname });
+    } else SP.ga('click_mall_more', { link_id: m.dataset.mallLink, placement: at, page_path: location.pathname });
+  });
+
   /* ---------------- 낮/밤 표시 ---------------- */
   const SLABEL = { o: '예약 가능', b: '마감', c: '지난 시간', '-': '운영 안 함' };
   SP.dn = (d, n, { live = true, lg = false, title } = {}) => {

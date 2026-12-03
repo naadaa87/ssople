@@ -2581,3 +2581,97 @@ body[data-page="startup"] section[id] { scroll-margin-top: calc(var(--hd) + 64px
 .ml-home-tx small { font-size: 13.5px; color: var(--graphite); line-height: 1.55; }
 .ml-home .pick-link { flex: none; }
 @media (max-width: 640px) { .ml-home { flex-wrap: wrap; } .ml-home .pick-link { margin-left: 58px; } }
+
+/* ---------------- 쏘플파티몰 — 준비물 화면(/mall/…) · 추천 줄 · 이번 달 준비물 · 찾기 ---------------- */
+.mv-hero .wrap { padding-top: 30px; padding-bottom: 38px; }
+.mv-hero .crumb { margin-bottom: 18px; }
+.mv-hero .eyebrow { display: inline-block; margin-bottom: 10px; }
+.mv-hero .lead { margin-top: 14px; max-width: 46em; }
+.mv-hero .ml-disc { margin-top: 18px; }
+.mv-hero .qa-sum { max-width: 900px; }
+.mv-guide .faq { max-width: 860px; }
+.ml-sec-hd .h3 a:hover { color: var(--red); }
+.ml-sets-rel { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ml-sets-occasion { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.ml-sets-occasion .ml-set-tx { padding: 12px 13px 14px; }
+.ml-sets-occasion .ml-set-tx b { font-size: 15px; }
+.ml-sets-occasion .ml-set-tx small { font-size: 12.5px; }
+
+.ml-season-sec { padding: 0; }
+.ml-season { margin-top: 34px; padding: 26px 26px 20px; border-radius: 22px; background: var(--fog); border: 1px solid var(--line); }
+.ml-season:empty { display: none; }
+.ml-season-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+.ml-season-hd .eyebrow { display: block; margin-bottom: 6px; }
+.ml-season-hd p { margin-top: 6px; color: var(--graphite); font-size: 14.5px; max-width: 40em; }
+.ml-season-hd .chip .ic { color: var(--red); margin-right: 2px; }
+
+.ml-strip { margin: 36px 0 8px; padding: 22px 22px 16px; border-radius: 18px; background: var(--fog); border: 1px solid var(--line); }
+.ml-strip-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ml-strip-hd .h3 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; font-size: 18.5px; }
+.ml-strip-hd .h3 .ic { flex: none; color: var(--red); }
+.ml-strip-hd p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--graphite); }
+.ml-strip-more { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 800; color: var(--red); white-space: nowrap; }
+.ml-strip-row { display: grid; grid-auto-flow: column; grid-auto-columns: 150px; gap: 10px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.ml-mini { display: flex; flex-direction: column; gap: 7px; padding: 10px; border-radius: 14px; background: #fff; border: 1px solid var(--line); scroll-snap-align: start; transition: border-color .15s, box-shadow .15s; }
+.ml-mini:hover { border-color: var(--ink); box-shadow: var(--sh-sm); }
+.ml-mini-img { display: block; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #fff; }
+.ml-mini-img img { width: 100%; height: 100%; object-fit: contain; }
+.ml-mini-img .ml-noimg { display: grid; place-items: center; height: 100%; color: var(--line-2); }
+.ml-mini b { font-size: 13.5px; line-height: 1.4; font-weight: 700; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.8em; }
+.ml-mini-go { margin-top: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 700; color: var(--red); }
+.ml-strip-disc { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--graphite); }
+/* 가이드 글 본문(.mag-body) 안에 들어갈 때 — 본문 글자 모양이 넘어오지 않게 */
+.mag-body .ml-strip { font-size: 14px; line-height: 1.5; }
+.mag-body .ml-strip .h3 { font-family: inherit; letter-spacing: -0.01em; }
+.mag-body .ml-strip a { text-decoration: none; }
+.mag-body .ml-strip a.ml-mini { color: var(--ink); font-weight: 400; }
+.mag-body .ml-strip p + p { margin-top: 10px; }
+.room-mall { padding-bottom: 28px; }
+.room-mall .ml-strip { margin-top: 8px; }
+
+.ml-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.ml-more-a { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line-2); font-size: 14px; font-weight: 700; color: var(--ink); transition: border-color .15s, color .15s; }
+.ml-more-a:hover { border-color: var(--red); color: var(--red); }
+.ml-more-a .ic:first-child { color: var(--red); }
+.ml-more-a .ic:last-child { opacity: .5; }
+
+.ml-cp-sec { padding-top: 8px; }
+.ml-cp-sec .wrap:empty { display: none; }
+.ml-cp { padding: 22px; border-radius: 18px; background: #fff; border: 1px solid var(--line); }
+.ml-cp-sub { margin-top: 4px; font-size: 13.5px; color: var(--graphite); }
+.ml-cp-search { display: block; width: 100%; max-width: 680px; height: 75px; margin-top: 12px; border: 0; }
+.ml-cp-banner { position: relative; width: 100%; margin-top: 10px; overflow: hidden; }
+.ml-cp-banner iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+
+.ml-find { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+.ml-find-box { position: relative; flex: 1; max-width: 460px; }
+.ml-find-box .ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ash); pointer-events: none; }
+.ml-find-box input { width: 100%; height: 46px; padding: 0 14px 0 42px; border-radius: 12px; border: 1px solid var(--line-2); background: #fff; font: inherit; font-size: 15px; }
+.ml-find-box input:focus { outline: 2px solid var(--red); outline-offset: 1px; border-color: transparent; }
+.ml-find-n { font-size: 14px; color: var(--graphite); }
+.ml-find-none { padding: 40px 0; text-align: center; color: var(--graphite); }
+.ml-find-none[hidden] { display: none; }
+
+.ml-faq-sec .faq { max-width: 860px; }
+.ml-index { margin-top: 30px; padding: 20px 22px; border-radius: 16px; background: var(--fog); }
+.ml-index-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-top: 12px; font-size: 14px; line-height: 1.6; }
+.ml-index-row b { flex: none; min-width: 74px; color: var(--ash); font-size: 13px; }
+.ml-index-row a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.ml-index-row a:hover { color: var(--red); text-decoration-color: var(--red); }
+
+@media (max-width: 1180px) {
+  .ml-sets-occasion { grid-template-columns: repeat(14, minmax(170px, 1fr)); }
+  .ml-sets-rel { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
+}
+@media (max-width: 640px) {
+  .ml-sets-occasion { grid-template-columns: repeat(14, 58%); }
+  .ml-sets-rel { grid-template-columns: repeat(4, 66%); }
+  .ml-season { padding: 20px 16px 14px; border-radius: 18px; }
+  .ml-strip { margin-top: 28px; padding: 18px 14px 12px; border-radius: 16px; }
+  .ml-strip-hd { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .ml-strip-hd .h3 { font-size: 17px; }
+  .ml-strip-row { grid-auto-columns: 132px; margin-right: -14px; padding-right: 14px; }
+  .mv-hero .wrap { padding-top: 22px; padding-bottom: 28px; }
+  .ml-more-a { height: 38px; font-size: 13.5px; }
+  .ml-find-n { display: none; }
+}
