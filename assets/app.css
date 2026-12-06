@@ -628,6 +628,9 @@ select.sb-input { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .area-card { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r-card); background: #fff; color: inherit; box-shadow: var(--sh-sm); transition: transform .22s, box-shadow .22s; }
 .area-card:hover { transform: translateY(-2px); box-shadow: var(--sh-md); }
 .area-card h2 { font-size: 18px; font-weight: 800; }
+.area-thumb { flex: 0 0 auto; width: 112px; height: 112px; border-radius: 14px; object-fit: cover; background: var(--line); }
+.area-body { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 560px) { .area-card { align-items: flex-start; gap: 12px; padding: 14px; } .area-thumb { width: 84px; height: 84px; border-radius: 12px; } }
 .area-addr { font-size: 13.5px; color: var(--graphite); margin-top: 3px; }
 .area-facts { font-size: 13.5px; color: var(--graphite); margin-top: 2px; }
 .area-feats { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }

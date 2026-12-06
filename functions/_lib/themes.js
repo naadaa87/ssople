@@ -2,7 +2,7 @@
 // 지점 데이터로 목록·숫자·자주 묻는 질문을 만들고, 고르는 요령 글은 여기 적어 둔 문장을 써요.
 // 지점 조건(HAS)은 answers.js 와 같이 써서 지역 화면·지점 화면과 숫자가 어긋나지 않게 해요.
 import { HAS, nm, won, josa, stats, summaryHtml, faqHtml } from './answers.js';
-import { minPrice, featList, faqJsonLd, breadcrumbJsonLd, magCards, regionPath } from './seo.js';
+import { minPrice, featList, faqJsonLd, breadcrumbJsonLd, magCards, regionPath, areaThumb } from './seo.js';
 import { groupByRegion } from './ssr-lists.js';
 import { ogImg } from './og.js';
 
@@ -204,7 +204,7 @@ export function themeFaq(t, list) {
 function cardHtml(t, s) {
   const from = minPrice(s);
   const note = t.note(s);
-  return `<a class="area-card" href="/room/${esc(s.code)}"><div><h3>${esc(s.name)}</h3><p class="area-addr">${esc(`${s.region} ${s.area}`)}${s.info?.size ? ` · ${esc(s.info.size)}` : ''} · 기준 ${esc(s.base || '-')}명 · 최대 ${esc(s.max || '-')}명</p>${note ? `<p class="area-note">${esc(note)}</p>` : ''}</div><div class="area-price">${from ? `<b>${esc(won(from))}</b><span>부터</span>` : '<span>요금 문의</span>'}</div></a>`;
+  return `<a class="area-card" href="/room/${esc(s.code)}">${areaThumb(s)}<div class="area-body"><h3>${esc(s.name)}</h3><p class="area-addr">${esc(`${s.region} ${s.area}`)}${s.info?.size ? ` · ${esc(s.info.size)}` : ''} · 기준 ${esc(s.base || '-')}명 · 최대 ${esc(s.max || '-')}명</p>${note ? `<p class="area-note">${esc(note)}</p>` : ''}</div><div class="area-price">${from ? `<b>${esc(won(from))}</b><span>부터</span>` : '<span>요금 문의</span>'}</div></a>`;
 }
 
 /** 다른 테마 칩 */

@@ -2,7 +2,7 @@
 import { contentVersion, edgeGetJSON, edgePutJSON } from './edge.js';
 import { getSettings, getMeta, setMeta } from './db.js';
 import { photoUrl } from './spaces.js';
-import { photoKeys } from './gallery.js';
+import { photoKeys, coverOf } from './gallery.js';
 import { AREA_GUIDES } from './area-guides.js';
 import { MAGAZINE } from './magazine-index.js';
 import { REGION_SLUGS, AREA_SLUGS, regionPath, areaPath } from './slugs.js';
@@ -238,11 +238,16 @@ export async function verifyTags(env) {
 }
 
 /* ---------- 지역 페이지 본문(검색엔진이 바로 읽는 부분) ---------- */
+/** 지점 카드 작은 사진 (사진이 없으면 빈 자리 없이 글만) */
+export function areaThumb(s) {
+  const src = coverOf(s);
+  return src ? `<img class="area-thumb" src="${esc(src)}" alt="${esc(s.name)} 공간 사진" width="112" height="112" loading="lazy" decoding="async">` : '';
+}
 export function areaHtml(origin, a, { faq = null, summary = '', themes = '' } = {}) {
   const cards = a.list.map((s) => {
     const from = minPrice(s);
     const feats = featList(s).slice(0, 4);
-    return `<a class="area-card" href="/room/${esc(s.code)}"><div><h2>${esc(s.name)}</h2><p class="area-addr">${esc(addrReady(s) ? s.addr : `${s.region} ${s.area}`)}</p><p class="area-facts">기준 ${esc(s.base || '-')}명 · 최대 ${esc(s.max || '-')}명${s.info?.size ? ` · ${esc(s.info.size)}` : ''}</p>${feats.length ? `<p class="area-feats">${feats.map((f) => `<span>${esc(f)}</span>`).join('')}</p>` : ''}</div><div class="area-price">${from ? `<b>${esc(won(from))}</b><span>부터</span>` : '<span>요금 문의</span>'}</div></a>`;
+    return `<a class="area-card" href="/room/${esc(s.code)}">${areaThumb(s)}<div class="area-body"><h2>${esc(s.name)}</h2><p class="area-addr">${esc(addrReady(s) ? s.addr : `${s.region} ${s.area}`)}</p><p class="area-facts">기준 ${esc(s.base || '-')}명 · 최대 ${esc(s.max || '-')}명${s.info?.size ? ` · ${esc(s.info.size)}` : ''}</p>${feats.length ? `<p class="area-feats">${feats.map((f) => `<span>${esc(f)}</span>`).join('')}</p>` : ''}</div><div class="area-price">${from ? `<b>${esc(won(from))}</b><span>부터</span>` : '<span>요금 문의</span>'}</div></a>`;
   }).join('');
   const regionLine = a.kind === 'area' ? `<a href="${esc(regionPath(a.region))}">${esc(a.region)} 전체 지점</a>` : '';
   return `<nav class="crumb" aria-label="현재 위치"><a href="/">홈</a><span>›</span><a href="/locations">지역별 지점</a><span>›</span>${a.kind === 'area' ? `<a href="${esc(regionPath(a.region))}">${esc(a.region)}</a><span>›</span>` : ''}<b>${esc(a.name)}</b></nav>

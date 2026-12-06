@@ -350,7 +350,10 @@ ${near ? `<p class="muted small" style="margin-top:10px">근처 다른 지점: $
 /** 지역·동네 미리보기 카드 — 만들어 둔 카드가 없으면(새 동네) '지역별 파티룸' 공통 카드 */
 function areaOg(a) {
   const slug = (a.kind === 'region' ? REGION_SLUGS : AREA_SLUGS)[a.name];
-  return slug && OG_AREAS.has(slug) ? ogImg(`area/${slug}`) : ogImg('page/area');
+  if (slug && OG_AREAS.has(slug)) return ogImg(`area/${slug}`);
+  // 미리 만든 지역 이미지가 없는 새 동네(예: 논현)는 그 동네 지점의 대표 사진으로 — 검색·공유 미리보기에 사진이 보이게
+  const s = (a.list || []).find((x) => photoKeys(x).length);
+  return s ? photoUrl(photoKeys(s)[0]) : ogImg('page/area');
 }
 
 export async function areaMeta(env, params, url, base = "") {
