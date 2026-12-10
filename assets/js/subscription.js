@@ -16,7 +16,7 @@
     const k = e.target.closest('[data-sub-kakao]');
     if (k) { SP.ga && SP.ga('host_sub_kakao', { pos: k.dataset.subKakao }); return; }
     if (e.target.closest('#sbShare')) {
-      SP.share({ title: '쏘플파티룸 구독형 호스트 안내', text: '운영 중인 파티룸을 쏘플 손님에게 보여 주세요. 하루 3,300원부터, 쏘플 수수료 0원.', url: location.origin + '/subscription' });
+      SP.share({ title: '쏘플파티룸 구독형 호스트 안내', text: '쏘플 호스트센터 오픈 기념, 구독형 첫 1개월 무료! 결제 수수료 0원, 손님 결제는 100% 호스트에게.', url: location.origin + '/subscription' });
       SP.ga && SP.ga('host_sub_share', {});
     }
   });
@@ -98,7 +98,7 @@
     ents.forEach((en) => { if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target); });
     if (bar) bar.classList.toggle('off', seen.size > 0);
   }, { threshold: 0.2 });
-  [$('.sb-hero .sb-cta-row'), $('.sb-final-in')].filter(Boolean).forEach((el) => io.observe(el));
+  [$('.sb-hero .sb-cta-row'), $('.sb-event-l'), $('.sb-final-in')].filter(Boolean).forEach((el) => io.observe(el));
 
   /* 차례 띠 — 지금 보고 있는 칸 표시 */
   const links = $$('.sb-nav [data-sec]');

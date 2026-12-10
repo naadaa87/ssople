@@ -303,3 +303,105 @@
   .sb-calc-out .vs b { font-size: 19px; }
   .sb-quick .btn { width: 100%; }
 }
+
+/* ---------- 오픈 기념 · 100% · 호스트센터 강조 (12/10 22시) ---------- */
+.sb-event-bar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 8px var(--gut); background: var(--red); color: #fff; font-size: 15px; text-align: center; }
+.sb-event-bar .tag { flex: none; height: 24px; padding: 0 9px; display: inline-flex; align-items: center; border-radius: 6px; background: #fff; color: var(--red); font-size: 12.5px; font-weight: 800; }
+.sb-event-bar b { font-weight: 800; letter-spacing: -.02em; }
+.sb-event-bar .go { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 700; opacity: .9; }
+.sb-event-bar .go .ic { width: 15px; height: 15px; }
+.sb-event-bar:hover .go { opacity: 1; text-decoration: underline; }
+
+.sb-event { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); border-radius: 28px; overflow: hidden; box-shadow: var(--sh-lg); }
+.sb-event-l { padding: 42px 40px; background: var(--red); color: #fff; }
+.sb-event-tag { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 13px; border-radius: 999px; background: rgba(255, 255, 255, .18); font-size: 14px; font-weight: 800; }
+.sb-event-tag .ic { width: 16px; height: 16px; }
+.sb-event-l h2 { margin-top: 16px; font-size: clamp(30px, 3.6vw, 44px); font-weight: 800; letter-spacing: -.045em; line-height: 1.2; }
+.sb-event-l h2 em { font-style: normal; color: #fff; background: linear-gradient(transparent 62%, rgba(255, 255, 255, .28) 62%); }
+.sb-event-l > p { margin-top: 14px; font-size: 16.5px; line-height: 1.65; color: rgba(255, 255, 255, .92); max-width: 30em; }
+.sb-event-save { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin-top: 22px; }
+.sb-event-save span { font-size: 15px; color: rgba(255, 255, 255, .85); }
+.sb-event-save s { font-size: 19px; color: rgba(255, 255, 255, .7); }
+.sb-event-save b { font-size: 40px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.sb-event-btn { margin-top: 24px; background: #fff; color: var(--red); border-color: #fff; }
+.sb-event-btn:hover { background: #fff5f2; color: var(--red-deep); }
+.sb-event-r { padding: 38px 36px; background: #fff8f6; }
+.sb-event-r h3 { font-size: 19px; font-weight: 800; letter-spacing: -.03em; }
+.sb-event-r ul { margin-top: 16px; display: grid; gap: 14px; }
+.sb-event-r li { position: relative; padding-left: 34px; }
+.sb-event-r li::before { content: ''; position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--red); }
+.sb-event-r li::after { content: ''; position: absolute; left: 7.5px; top: 8px; width: 9px; height: 5px; border-left: 2.4px solid #fff; border-bottom: 2.4px solid #fff; transform: rotate(-45deg); }
+.sb-event-r b { display: block; font-size: 16.5px; letter-spacing: -.02em; }
+.sb-event-r li span { display: block; margin-top: 2px; font-size: 14.5px; line-height: 1.55; color: var(--graphite); }
+#event .sb-fine { margin-top: 14px; }
+
+.sb-flow100 { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: stretch; margin-top: 34px; }
+.sb-flow100 > div { padding: 22px 20px; border-radius: 20px; background: #fff; border: 1px solid var(--line); }
+.sb-flow100 small { display: block; font-size: 14px; font-weight: 700; color: var(--graphite); }
+.sb-flow100 b { display: block; margin-top: 6px; font-size: clamp(26px, 2.8vw, 34px); font-weight: 800; letter-spacing: -.04em; line-height: 1.15; }
+.sb-flow100 span { display: block; margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--graphite); }
+.sb-flow100 .f-arrow { display: grid; place-items: center; padding: 0; background: transparent; border: 0; }
+.sb-flow100 .f-arrow .ic { width: 30px; height: 30px; color: var(--red); }
+.sb-flow100 .f-host { position: relative; background: var(--red); border-color: var(--red); color: #fff; }
+.sb-flow100 .f-host small { color: rgba(255, 255, 255, .9); }
+.sb-flow100 .f-host .pct { position: absolute; right: 18px; bottom: 14px; margin: 0; font-size: clamp(36px, 4vw, 52px); font-weight: 800; letter-spacing: -.05em; line-height: 1; color: rgba(255, 255, 255, .95); }
+.sb-flow100 .f-zero { background: var(--fog); border-color: var(--fog); }
+#benefit .sb-flow100 + .sb-fine { margin-top: 10px; }
+#benefit .sb-hd em { font-style: normal; color: var(--red); }
+
+.sb-tool-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.sb-tool-tags span { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--red-tint); color: var(--red-deep); font-size: 14px; font-weight: 700; }
+.sb-tool-tags .ic { width: 15px; height: 15px; }
+#tools .sb-tools { margin-top: 28px; }
+.sb-tool-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sb-tool-grid.three .sb-tool { padding: 18px 16px; }
+.sb-tool-grid.three .sb-tool h3 { font-size: 16px; }
+.sb-tool-grid.three .sb-tool p { font-size: 14px; }
+
+.sb-free { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-top: 34px; padding: 18px 24px; border-radius: 18px; background: #fff; border: 2px dashed var(--red); }
+.sb-free .tag { height: 28px; padding: 0 11px; display: inline-flex; align-items: center; border-radius: 7px; background: var(--red); color: #fff; font-size: 13px; font-weight: 800; }
+.sb-free b { font-size: 24px; font-weight: 800; letter-spacing: -.035em; color: var(--red); }
+.sb-free p { flex: 1 1 280px; font-size: 15.5px; color: var(--graphite); }
+#price .sb-plans { margin-top: 26px; }
+
+.sb-mini-stats { display: flex; flex-wrap: wrap; gap: 8px 0; margin-top: 22px; padding: 14px 4px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.sb-mini-stats > div { flex: 1 1 140px; padding: 0 16px; border-left: 1px solid var(--line); }
+.sb-mini-stats > div:first-child { border-left: 0; padding-left: 0; }
+.sb-mini-stats b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.03em; }
+.sb-mini-stats span { display: block; font-size: 13px; color: var(--graphite); }
+
+.sb-faq-more { margin-top: 16px; text-align: center; font-size: 15px; color: var(--graphite); }
+.sb-final-in .sb-event-tag { background: var(--red); color: #fff; }
+.sb-final-in h2 { margin-top: 14px; }
+.sb-partner { display: flex; align-items: center; gap: 24px; max-width: 640px; margin: 28px auto 0; padding: 20px; border-radius: 20px; background: #fff; border: 1px solid #f8d6cf; text-align: left; }
+.sb-partner-qr { flex: none; display: block; width: 136px; height: 136px; padding: 8px; border-radius: 14px; border: 1px solid var(--line); background: #fff; }
+.sb-partner-qr img { display: block; width: 100%; height: 100%; }
+.sb-partner-tx small { display: block; font-size: 13.5px; color: var(--graphite); }
+.sb-partner-tx b { display: block; margin-top: 2px; font-size: 21px; font-weight: 800; letter-spacing: -.03em; }
+.sb-partner-tx span { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.55; color: var(--graphite); }
+.sb-partner-tx .btn { margin-top: 12px; }
+.sb-quick { margin-top: 16px; }
+
+@media (max-width: 1080px) {
+  .sb-tool-grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .sb-event-bar { font-size: 13.5px; justify-content: flex-start; text-align: left; }
+  .sb-event-bar .go { display: none; }
+  .sb-event-bar .sb-pc { display: none; }
+  .sb-event { grid-template-columns: minmax(0, 1fr); border-radius: 22px; }
+  .sb-event-l, .sb-event-r { padding: 28px 20px; }
+  .sb-event-btn { width: 100%; }
+  .sb-flow100 { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .sb-flow100 .f-arrow { height: 30px; }
+  .sb-flow100 .f-arrow .ic { transform: rotate(90deg); }
+  .sb-mini-stats > div { flex: 1 1 45%; padding: 6px 12px; }
+  .sb-mini-stats > div:nth-child(3) { border-left: 0; padding-left: 0; }
+}
+@media (max-width: 560px) {
+  .sb-tool-grid.three { grid-template-columns: minmax(0, 1fr); }
+  .sb-keys b { white-space: normal; font-size: 15.5px; }
+  .sb-partner { flex-direction: column; text-align: center; gap: 14px; }
+  .sb-partner-qr { width: 128px; height: 128px; }
+  .sb-partner-tx .btn { width: 100%; }
+}

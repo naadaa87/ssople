@@ -803,7 +803,7 @@
       const miss = liveMiss();
       return `<div class="hs-wz-sum">
         <div class="field"><span class="label">희망 이용 기간</span><div class="hs-plans" id="a_plans">${PLANS.map(([k, l]) => `<button type="button" class="hs-plan${d.plan === k ? ' on' : ''}" data-plan="${k}"><b>${l}</b><small>${esc(priceText(k, site) || '')}</small></button>`).join('')}<button type="button" class="hs-plan${d.plan === 'ask' ? ' on' : ''}" data-plan="ask"><b>상담 뒤 결정</b><small>운영팀과 이야기해 볼게요</small></button></div>
-          <p class="help">기간이 길수록 하루 요금이 낮아지고, 월 요금 외 수수료는 없어요. 결제는 승인 뒤 안내에 따라 해요. ${site['host.live_before_pay'] === '0' ? '입금이 확인되면 손님 화면에 열리고, 노출 기간도 그날부터 시작해요.' : '노출 기간은 승인한 날부터 시작해요.'}</p></div>
+          <p class="help"><b style="color:var(--red)">오픈 기념으로 승인 뒤 첫 1개월은 무료예요.</b> 고른 기간과 결제는 무료 기간이 끝날 때 안내해 드려요. 기간이 길수록 하루 요금이 낮아지고, 월 요금 외 수수료는 없어요. ${site['host.live_before_pay'] === '0' ? '입금이 확인되면 손님 화면에 열리고, 노출 기간도 그날부터 시작해요.' : '노출 기간은 승인한 날부터 시작해요.'}</p></div>
         <div class="form-grid" style="margin-top:6px">
           ${ip('a_hostName', '호스트 표시 이름', d.hostName, 30, '예) 성수 호스트, OO스튜디오', 'text', '', '지점 화면에 "호스트 운영 · 이름"으로 보여요.')}
           <div class="field"><span class="label">사업자 등록</span><div class="chips" style="margin-top:6px"><button type="button" class="chip${d.biz === 'yes' ? ' on' : ''}" data-biz="yes">사업자예요</button><button type="button" class="chip${d.biz === 'no' ? ' on' : ''}" data-biz="no">아직 없어요</button></div><p class="help">${site['host.biz_required'] === '1' ? '쏘플에 공간을 등록하려면 사업자 정보가 필요해요. 상호·대표자·사업자등록번호를 적어 주세요.' : '세금계산서 발행과 결제 안내에 참고해요.'}</p></div>
