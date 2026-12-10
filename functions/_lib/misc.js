@@ -5,7 +5,7 @@ import { getSettings, publicSettings, SCHEMA_VERSION, getMeta } from './db.js';
 import { loadSpaces, notifyStaff } from './spaces.js';
 import { imgUrl, checkText } from './community.js';
 
-export const APP_VERSION = '2026.12.03c';
+export const APP_VERSION = '2026.12.10a';
 
 export const INQUIRY_KINDS = {
   partner: '제휴 혜택 제공',
@@ -100,6 +100,7 @@ export function register(route) {
     const id = (r && r.meta && r.meta.last_row_id) || null;
     // 창업 문의는 운영진 회원 계정에 바로 알림 (관리자 → 문의함)
     if (kind === 'startup') await notifyStaff(c, `새 쏘플창업 문의가 왔어요 — ${name}${org ? ' · ' + org : ''}`, '/admin#inquiries');
+    else if (kind === 'host_listing' || kind === 'host_managed') await notifyStaff(c, `새 ${kind === 'host_listing' ? '구독형' : '위탁형'} 상담 요청이 왔어요 — ${name}${org ? ' · ' + org : ''}`, '/admin#inquiries');
     return { ok: true, id };
   });
 

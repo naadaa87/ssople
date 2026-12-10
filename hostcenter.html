@@ -139,10 +139,11 @@
     <a class="logo" href="/myspace" data-hc-home aria-label="쏘플파티룸 호스트센터 처음으로"><img class="logo-img" src="/assets/img/logo.png" alt="쏘플파티룸 SSOPLE Party Room" width="551" height="211" decoding="async"><span class="hd-area">호스트센터</span></a>
     <nav class="gnb gnb-host" aria-label="호스트센터 메뉴">
       <a href="/myspace" data-nav="myspace">대시보드</a>
+      <a href="/subscription" data-nav="subscription">구독형 호스트 안내</a>
+      <a href="/hostguide" data-nav="hostguide" style="color:var(--red)">이용가이드</a>
       <a href="/myspace?new=1" data-nav="apply">공간 등록</a>
       <a href="/hostcenter" data-nav="hostcenter">사용법</a>
       <a href="/host" data-nav="host">입점 · 요금 안내</a>
-      <a href="/host-terms" data-nav="hostterms">호스트 이용 안내</a>
     </nav>
     <div class="hd-act">
       <button class="ibtn" id="bellBtn" type="button" hidden aria-label="알림"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></button>
@@ -161,6 +162,8 @@
       <a class="dr-cta dr-switch" href="/" data-mode="customer"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>고객 화면으로 전환</a>
       <div class="dr-group"><h4>호스트센터</h4>
         <a href="/myspace"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>대시보드</a>
+        <a href="/subscription"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>구독형 호스트 안내</a>
+        <a href="/hostguide"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>이용가이드</a>
         <a href="/myspace?new=1"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>공간 등록</a>
         <a href="/hostcenter"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>사용법</a>
         <a href="/host"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>입점 · 요금 안내</a>
@@ -227,7 +230,7 @@
       <div class="ft-col"><h4>지점 찾기</h4><a href="/rooms">지점 찾기</a><a href="/locations">지역별 지점</a><a href="/gallery">공간 갤러리</a><a href="/theme">테마별 파티룸</a><a href="/area/seoul">서울 파티룸</a><a href="/area/gyeonggi">경기 파티룸</a><a href="/corporate">기업·단체 행사</a><a href="/guide">이용 안내</a></div>
       <div class="ft-col"><h4>같이 놀기</h4><a href="/event">행사</a><a href="/meetups">모임</a><a href="/crew">파티팀 모집</a><a href="/community">커뮤니티</a></div>
       <div class="ft-col"><h4>파티 준비 · 당일</h4><a href="/planner">준비물 · N빵</a><a href="/mall">쏘플파티몰</a><a href="/invite">초대장 만들기</a><a href="/magazine">파티 가이드</a><a href="/games">파티게임</a><a href="/play">놀이터</a><a href="/live">온라인 파티룸</a><a href="/membership">쏘플 클럽</a></div>
-      <div class="ft-col"><h4>쏘플창업 · 호스트센터</h4><a href="/startup">쏘플창업 안내</a><a href="/startup#ask">창업 문의</a><a href="/myspace">호스트센터</a><a href="/host">구독형 · 위탁형 입점</a><a href="/hostcenter">호스트센터 사용법</a><a href="/host-terms">호스트 이용 안내</a><a href="/academy">공간 아카데미</a><a href="/partners">제휴·협업</a><a href="/about">브랜드 이야기</a><a href="/ceo">창업자 이야기</a><a href="/about#company">회사 정보</a></div>
+      <div class="ft-col"><h4>쏘플창업 · 호스트센터</h4><a href="/startup">쏘플창업 안내</a><a href="/startup#ask">창업 문의</a><a href="/myspace">호스트센터</a><a href="/host">구독형 · 위탁형 입점</a><a href="/subscription">구독형 호스트 안내</a><a href="/hostcenter">호스트센터 사용법</a><a href="/host-terms">호스트 이용 안내</a><a href="/academy">공간 아카데미</a><a href="/partners">제휴·협업</a><a href="/about">브랜드 이야기</a><a href="/ceo">창업자 이야기</a><a href="/about#company">회사 정보</a></div>
     </div>
     <div class="ft-family"><b>함께하는 공간·서비스</b><div class="ft-family-links"><a href="https://megaspot.kr" target="_blank" rel="noopener">메가스팟</a><a href="https://socialfactory.co.kr" target="_blank" rel="noopener">소셜팩토리</a><a href="https://playtion.kr" target="_blank" rel="noopener">플레이션</a><a href="https://hellomingle.kr" target="_blank" rel="noopener">밍글</a><a href="https://coremood.kr" target="_blank" rel="noopener">코어무드</a><a href="https://vacancy.co.kr" target="_blank" rel="noopener">공백 공간백서</a><a href="https://orbis-estate.com" target="_blank" rel="noopener">오르비스 부동산 중개법인</a><a href="https://choisijun.com" target="_blank" rel="noopener">최시준</a><a href="https://yeodeol.kr" target="_blank" rel="noopener">여덟글자</a></div></div>
     <div class="ft-bot">
@@ -243,9 +246,9 @@
 <a class="fab" data-set-href="kakao.url" href="http://pf.kakao.com/_BwNnK/chat" target="_blank" rel="noopener" aria-label="입점·창업 상담 카카오톡"><svg class="ic fill" aria-hidden="true"><use href="#i-kakao"/></svg><span>입점·창업 상담</span></a>
 <nav class="tabbar tabbar-host" aria-label="호스트센터 아래 메뉴">
   <a href="/myspace" data-nav="myspace"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>대시보드</a>
+  <a href="/hostguide" data-nav="hostguide"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>이용가이드</a>
   <a href="/myspace?new=1" data-nav="apply"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>공간 등록</a>
-  <a href="/hostcenter" data-nav="hostcenter"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>사용법</a>
-  <a href="/host" data-nav="host"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>입점 안내</a>
+  <a href="/hostcenter" data-nav="hostcenter"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>사용법</a>
   <a href="/" data-mode="customer"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>고객 화면</a>
 </nav>
 

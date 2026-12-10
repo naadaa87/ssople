@@ -172,6 +172,11 @@ async function buildStatic(context, tpl) {
         lists = { name: `${pk.label}에 잘 맞는 쏘플파티룸`, list: match };
       }
     }
+    // 구독형 호스트 안내 — 지금 손님을 맞고 있는 실제 지점 카드 4곳(사진 있는 곳에서 무작위)
+    if (context.env.DB && page === '/subscription') {
+      const withPhoto = (await loadSpaces(context.env.DB)).filter((s) => photoKeys(s).length);
+      if (withPhoto.length) blocks = { '#sbRooms': shuffle(withPhoto).slice(0, 4).map((s) => roomCardHtml(s)).join('') };
+    }
     // 쏘플파티몰 — 상품 카드·이번 달 준비물·자주 묻는 질문을 서버가 미리 그려요 (손님 화면은 mall.js 가 찾기·기록만 해요)
     if (context.env.DB && page === '/mall') {
       const rows = await loadMall(context.env.DB);
@@ -450,7 +455,7 @@ export async function sitemap(context) {
 
 /** 사이트맵에 넣는 주소 목록 [{ loc, lastmod, imgs }] — IndexNow(검색엔진에 바로 알리기)도 같이 써요 */
 export async function sitemapUrls(env, origin) {
-  const pages = ['/', '/rooms', '/locations', '/gallery', '/startup', '/host', '/academy', '/event', '/meetups', '/crew', '/community', '/play', '/live', '/live/requests', '/planner', '/mall', '/invite', '/membership', '/partners', '/corporate', '/guide', '/about', '/ceo',
+  const pages = ['/', '/rooms', '/locations', '/gallery', '/startup', '/host', '/subscription', '/academy', '/event', '/meetups', '/crew', '/community', '/play', '/live', '/live/requests', '/planner', '/mall', '/invite', '/membership', '/partners', '/corporate', '/guide', '/about', '/ceo',
     '/purpose-birthday', '/purpose-bridal', '/purpose-yearend', '/purpose-workshop', '/purpose-filming', '/purpose-reunion', '/terms', '/privacy', '/policy', '/host-terms'];
   const urls = pages.map((p) => ({ loc: origin + p }));
   urls.push({ loc: origin + '/magazine' });
