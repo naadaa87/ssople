@@ -2593,6 +2593,54 @@ body[data-page="startup"] section[id] { scroll-margin-top: calc(var(--hd) + 64px
 .mv-hero .ml-disc { margin-top: 18px; }
 .mv-hero .qa-sum { max-width: 900px; }
 .mv-guide .faq { max-width: 860px; }
+/* 쏘플파티몰 — 인원별 수량 · 준비 순서 · 수량 계산기 */
+.mv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 14px; font-size: 13.5px; color: var(--ash); }
+.mv-meta .btn { margin-left: 2px; }
+.chip-gap { flex: none; width: 1px; align-self: stretch; margin: 6px 4px; background: var(--line-2); }
+.mqt { max-width: 900px; scroll-margin-top: 120px; }
+.mqt-lead { margin-top: 10px; color: var(--graphite); font-size: 15px; line-height: 1.6; }
+.mqt-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; font-size: 15px; }
+.mqt-pick label { font-weight: 700; color: var(--ash); font-size: 13.5px; }
+.mqt-pick input, .mqt-pick select { height: 44px; border: 1px solid var(--line-2); border-radius: 12px; padding: 0 12px; font: inherit; font-weight: 700; color: var(--ink); background: #fff; }
+.mqt-pick input { width: 84px; text-align: center; }
+.mqt-pick select { max-width: 100%; }
+.mqt-calc .mqt-pick select { flex: 0 1 190px; min-width: 0; }
+.mqt-out { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 14px; }
+.mqt-out li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 11px 14px; border-radius: 12px; background: var(--fog); font-size: 14.5px; }
+.mqt-out li b { font-weight: 600; color: var(--ink-2); }
+.mqt-out li span { font-weight: 800; color: var(--red); white-space: nowrap; }
+.mqt-scroll { margin-top: 16px; overflow-x: auto; border: 1px solid var(--line-2); border-radius: 14px; background: #fff; }
+.mqt-table { min-width: 660px; font-size: 14px; }
+.mqt-table th, .mqt-table td { padding: 11px 14px; text-align: left; border-top: 1px solid var(--line); vertical-align: top; }
+.mqt-table thead th { border-top: 0; background: var(--fog); font-size: 13px; color: var(--ash); white-space: nowrap; }
+.mqt-table tbody th { font-weight: 700; min-width: 136px; word-break: keep-all; }
+.mqt-table td { white-space: nowrap; font-weight: 600; }
+.mqt-table td.mqt-rule { white-space: normal; font-weight: 400; color: var(--graphite); min-width: 190px; }
+.mqt-rule small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ash); }
+.mqt-static { margin-top: 28px; }
+.mqt-static h3 small { margin-left: 6px; font-size: 13px; font-weight: 500; }
+.mqt-calc { margin-top: 22px; padding: 4px 22px 22px; border: 1px solid var(--line-2); border-left: 4px solid var(--red); border-radius: var(--r-card); background: #fff; }
+.mqt-head { margin-top: 16px; font-size: 16px; }
+.mqt-head b { color: var(--red); }
+.mqt-go { margin-top: 16px; }
+.mqt-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; max-width: 900px; }
+.mqt-rules > div { padding: 14px 16px; border-radius: 14px; background: var(--fog); }
+.mqt-rules dt { font-weight: 800; font-size: 14.5px; }
+.mqt-rules dd { margin: 4px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.mv-plan { margin-top: 44px; max-width: 860px; scroll-margin-top: 120px; }
+.mv-steps { display: grid; gap: 10px; margin-top: 16px; padding: 0; list-style: none; }
+.mv-steps li { display: grid; grid-template-columns: 88px 1fr; gap: 14px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 14px; background: #fff; font-size: 14.5px; line-height: 1.6; }
+.mv-steps li b { color: var(--red); font-weight: 800; }
+.mv-guide #faq { scroll-margin-top: 110px; }
+.ml-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+@media (max-width: 760px) {
+  .mqt-rules, .ml-tools { grid-template-columns: 1fr; }
+  .mv-steps li { grid-template-columns: 1fr; gap: 4px; }
+  .mqt-calc { padding: 2px 16px 18px; }
+  .mqt-calc .mqt-pick select { flex: 1 1 110px; }
+  .mqt-pick input { width: 66px; }
+}
+
 .ml-sec-hd .h3 a:hover { color: var(--red); }
 .ml-sets-rel { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ml-sets-occasion { grid-template-columns: repeat(7, minmax(0, 1fr)); }

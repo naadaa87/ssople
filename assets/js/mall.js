@@ -3,6 +3,32 @@
  * 「쿠팡에서 보기」 누른 수 기록은 app.js 가 모든 화면에서 함께 맡아요. */
 (function () {
   const { $, $$, esc, icon } = SP;
+
+  /* ---------- 인원별 수량 (준비물 화면 · 수량 계산기) — 수량은 서버가 2~40명까지 계산해 둔 것을 골라 보여 줘요 ---------- */
+  $$('[data-mq]').forEach((box) => {
+    let d = null;
+    try { d = JSON.parse(($('.mqt-data', box) || {}).textContent || 'null'); } catch { d = null; }
+    const nIn = $('.mqt-n', box), out = $('.mqt-out', box), sel = $('.mqt-set', box);
+    if (!d || !nIn || !out) return;
+    const people = () => Math.min(d.max, Math.max(d.min, parseInt(nIn.value, 10) || 10));
+    const draw = (track) => {
+      const n = people(), set = sel ? d.sets[sel.value] : d;
+      if (!set) return;
+      out.innerHTML = set.rows.map(([name, v]) => `<li><b>${esc(name)}</b><span>${esc(v.length === 1 ? v[0] : v[n - d.min])}</span></li>`).join('');
+      $$('.mqt-nlab', box).forEach((x) => { x.textContent = n; });
+      if (sel) {
+        const sl = $('.mqt-slab', box); if (sl) sl.textContent = set.name;
+        const go = $('.mqt-go a', box); if (go) go.href = set.path;
+        const gl = $('.mqt-golab', box); if (gl) gl.textContent = set.label;
+      }
+      if (track) SP.ga('mall_qty', { people: n, set: sel ? sel.value : location.pathname.split('/').pop() });
+    };
+    nIn.addEventListener('input', () => draw(false));
+    nIn.addEventListener('change', () => { nIn.value = people(); draw(true); });
+    if (sel) sel.addEventListener('change', () => draw(true));
+  });
+  const shareBtn = $('[data-share]');
+  if (shareBtn) shareBtn.addEventListener('click', () => SP.share({ title: shareBtn.dataset.share + ' | 쏘플파티몰', text: shareBtn.dataset.share, url: location.href.split('#')[0] }));
   const root = $('#mallRoot');
   if (!root) return;
 

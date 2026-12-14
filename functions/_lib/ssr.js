@@ -14,7 +14,7 @@ import { publicGallery, photoKeys, galleryAt, isReal, galleryRaw } from './galle
 import { homeBlocks, roomsBlocks, locationsBlocks, areaChipsHtml, roomPriceHtml, roomBookHtml, nearRoomsHtml, galleryBlocks, roomCardHtml } from './ssr-lists.js';
 import { edgeServe, contentVersion, setEdge, normQuery, assetTag } from './edge.js';
 import { loadMall, mallBlocks, MALL_DISCLOSURE } from './mall.js';
-import { mallHomeExtras, magStrip, roomStrip, purposeStrip, plannerStrip, homeStrip, mallViews } from './mall-pages.js';
+import { mallHomeExtras, magStrip, roomStrip, purposeStrip, plannerStrip, homeStrip, mallFeed } from './mall-pages.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const LS = new RegExp(String.fromCharCode(0x2028), 'g');
@@ -72,6 +72,7 @@ export async function renderPage(context, template, metaFn) {
         const first = meta?.data?.space?.photos?.[0];
         if (typeof first === 'string' && /^(\/(api\/img|assets)\/|https:\/\/)/.test(first)) el.append(`<link rel="preload" as="image" href="${esc(first)}" fetchpriority="high">`, { html: true });
         if (meta?.noindex) el.append('<meta name="robots" content="noindex">', { html: true });
+        if (meta?.head) el.append(meta.head, { html: true });   // 화면마다 따로 넣는 머리말 (마크다운 주소 · 고친 날짜)
         for (const j of meta?.jsonld || []) el.append(jsonLdTag(j), { html: true });
       },
     });
@@ -475,7 +476,7 @@ export async function sitemapUrls(env, origin) {
       // 쏘플파티몰 준비물 화면 (/mall/home-party · /mall/board-games …)
       const mallRows = await loadMall(env.DB);
       const mallAt = mallRows.map((r) => String(r.updated_at || '').slice(0, 10)).filter(Boolean).sort().pop() || '';
-      for (const v of mallViews(mallRows)) urls.push({ loc: origin + v.path, lastmod: mallAt });
+      for (const [path] of mallFeed(mallRows)) urls.push({ loc: origin + path, lastmod: mallAt });
       for (const s of spaces) {
         const up = (s.updated_at || '').slice(0, 10), ga = galleryAt(s);
         // 지점 사진(보정한 실제 공간 사진)도 이미지 검색에 함께 알려요
@@ -509,6 +510,10 @@ export async function rss(context) {
       const BOARD = { notice: '공지', tip: '팁', review: '후기', qna: '질문', free: '자유', host: '지점 소식' };
       for (const p of ps) items.push({ title: p.title || cut(p.body, 40), link: `${origin}/c/${p.id}`, desc: cut(p.body, 200), at: p.updated_at || p.created_at, cat: BOARD[p.board] || '커뮤니티' });
       const sp = await loadSpaces(env.DB);
+      // 쏘플파티몰 준비물 화면 — 상품을 고친 날을 글 날짜로 써요
+      const mallRows = await loadMall(env.DB);
+      const mallAt = mallRows.map((r) => String(r.updated_at || '')).filter(Boolean).sort().pop() || '';
+      for (const [path, title, desc] of mallFeed(mallRows)) items.push({ title, link: origin + path, desc, at: mallAt, cat: '쏘플파티몰' });
       for (const s of sp.slice(0, 40)) items.push({ title: `${String(s.name).replace(/\s*파티룸$/, '')} 파티룸 — ${s.region} ${s.area}`, link: `${origin}/room/${s.code}`, desc: `${s.addr || ''} 기준 ${s.base || '-'}명 · 최대 ${s.max || '-'}명. 요금 확인 후 네이버 예약.`, at: s.updated_at, cat: '지점' });
     }
   } catch { /* DB 연결 전이면 고정 글만 */ }

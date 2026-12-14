@@ -5,6 +5,14 @@ import { siteBase } from './_lib/ssr.js';
 
 const SEARCH_BOTS = ['Yeti', 'Googlebot', 'Bingbot', 'Daumoa', 'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Applebot'];
 
+/** 다음(카카오) 웹마스터도구 소유 확인 — 다음에서 받은 줄(#DaumWebMasterTool:…)이나 PIN 만 적어 두면 robots.txt 끝에 넣어요 */
+function daumLine(st, origin) {
+  const v = String(st['seo.daum_pin'] || '').trim().split(/\s+/)[0] || '';
+  if (/^#DaumWebMasterTool:[A-Za-z0-9]{8,128}:https?:\/\/[A-Za-z0-9.\-/:]{4,120}$/.test(v)) return [v];
+  if (/^[A-Za-z0-9]{8,128}$/.test(v)) return [`#DaumWebMasterTool:${v}:${origin}`];
+  return [];
+}
+
 export const onRequestGet = async ({ request, env }) => {
   const url = new URL(request.url);
   let st = {};
@@ -28,6 +36,7 @@ export const onRequestGet = async ({ request, env }) => {
     // Cloudflare 가 메일 주소를 가리려고 만드는 내부 주소 — 검색 로봇이 따라가면 404 로 잡힌다
     'Disallow: /cdn-cgi/',
     `Sitemap: ${origin}/sitemap.xml`,
+    ...daumLine(st, origin),
     '',
   ].join('\n');
   return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });

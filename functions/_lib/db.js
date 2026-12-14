@@ -387,6 +387,7 @@ export const DEFAULTS = {
   'seo.naver_verify': '',
   'seo.google_verify': '',
   'seo.bing_verify': '',
+  'seo.daum_pin': '',            // 다음(카카오) 웹마스터도구 확인용 — robots.txt 에 한 줄로 들어가요
   'seo.ga4_id': '',              // 구글 애널리틱스(GA4) 측정 ID (G-로 시작). 비우면 GA를 넣지 않는다
   'seo.canonical_host': '',      // 비우면 자동 — ssople.com 이 이 홈페이지에 연결되면 그 주소가 대표 주소. 값을 적으면 그 값이 우선 (되돌리기: ssople.pages.dev)
   // 공간 등록 요금 — 이용 기간별 월 요금(원). 하루 요금은 월 요금 ÷ 30을 100원 단위로 내려 보여 준다 (월 10만원 → 하루 3,300원)

@@ -9,6 +9,7 @@ import { siteBase, sitemapUrls } from './ssr.js';
 import { loadSpaces } from './spaces.js';
 import { themesFor, themePath } from './themes.js';
 import { nowIso } from './util.js';
+import { MALL_PAGES_VER } from './mall-pages.js';
 
 /** 주소 확인용 열쇠 — 같은 값이 https://ssople.com/<열쇠>.txt 파일에 들어 있어요 (공개해도 되는 값이에요) */
 export const INDEXNOW_KEY = '75d6d64756fa1f2010430fa45eba7270';
@@ -78,6 +79,9 @@ export function afterDeploy(context) {
     try { known = JSON.parse((await getMeta(env.DB, 'indexnow.known')) || '[]'); } catch { known = []; }
     const seen = new Set(known);
     const fresh = known.length ? now.filter((u) => !seen.has(u.replace(base, ''))) : now;
+    // 쏘플파티몰 준비물 화면의 구성이 바뀐 배포라면(수량표·준비 순서 추가처럼) 이미 알린 주소라도 한 번 더 알려요
+    if (known.length && (await getMeta(env.DB, 'indexnow.mallver')) !== MALL_PAGES_VER) for (const u of now) if (u.replace(base, '').startsWith('/mall') && !fresh.includes(u)) fresh.push(u);
+    await setMeta(env.DB, 'indexnow.mallver', MALL_PAGES_VER);
     if (fresh.length) await submit(env, base, fresh, known.length ? '새 배포 — 새 주소' : '처음 알리기 — 전체 주소');
     await setMeta(env.DB, 'indexnow.known', JSON.stringify(now.map((u) => u.replace(base, ''))));
   })().catch((e) => console.error('IndexNow 배포 알림 실패', e && e.message));

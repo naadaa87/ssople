@@ -68,12 +68,19 @@
 - **회사 설명**: 관리자 → 설정 → 사업자 정보의 「회사 설명」(`biz.role`, `biz2.role`)이 바닥글·회사 정보에 상호 옆 한 줄로 붙어요.
 - **구글 애널리틱스(선택)**: 관리자 → 설정 → 검색 등록 → 「GA4 측정 ID」에 G-로 시작하는 값을 넣으면 모든 화면에 GA4가 들어가고, 네이버 예약·네이버 지도·카카오톡·전화 버튼 클릭이 `click_naver_booking`·`click_naver_map`·`click_kakao`·`click_call` 이벤트로 쌓여요. 개인정보처리방침 쿠키 안내도 자동으로 GA 사용 문구로 바뀌어요. 비워 두면 GA는 들어가지 않아요. (홈페이지 자체의 예약 버튼 클릭 기록 `/api/click` 은 GA와 상관없이 계속 남아요.)
 
-## 쏘플파티몰 (/mall · 2026.12.03 확장)
+## 쏘플파티몰 (/mall · 2026.12.03 확장 · 12.15 검색 노출 보강)
 
 쏘플이 고른 파티 준비물을 쿠팡 파트너스 링크로 모아 보여 줘요. 주문·결제·배송은 쿠팡에서 하고, 쏘플 화면에는 가격을 적지 않아요. 쿠팡 파트너스 링크가 있는 자리에는 대가성 문구를 함께 보여 줘요.
 
 - **첫 화면 `/mall`**: 이번 달 준비물(달마다 묶음이 바뀜), 장소·모임 카드, 분류별 전체 상품, 상품 찾기, 쿠팡 검색 위젯·다이나믹 배너, 자주 묻는 질문.
 - **준비물 화면 `/mall/<주소>`**: 장소·모임 19가지(`/mall/partyroom`·`/mall/home-party`·`/mall/christmas-year-end`·`/mall/housewarming` …)와 분류 15가지(`/mall/board-games`·`/mall/party-tableware` …)마다 주소가 따로 있어요. 화면마다 제목·설명·한눈에 보기·준비 요령·자주 묻는 질문·구조화 데이터(CollectionPage·ItemList·FAQPage)가 달라요. 예전 주소 `/mall?set=camp` 는 `/mall/camping` 으로 301 이동해요. 상품이 4개보다 적은 묶음·분류는 화면이 열리지 않아요.
+- **인원별 수량 · 준비 순서 (2026.12.15)**: 장소·모임 화면 17곳에 「인원별로 얼마나 준비할까요?」 표(4·8·12·20명 + 인원 직접 입력)와 「준비 순서」 네 단계가 들어가요. 기준은 `functions/_lib/mall-plan.js` 한 곳에만 적어요(`ROWS` 1인당 양, `SET_QTY` 모임별 줄, `PLACE` 준비 순서). 서버가 2~40명 수량을 미리 계산해 내려 주고, 손님 화면(`assets/js/mall.js`)은 칸만 골라 보여 줘요.
+- **수량 계산기 `/mall/calculator`**: 모임과 인원을 고르면 수량이 나오는 화면. 쿠팡 링크가 없어서 대가성 문구도 없어요.
+- **쏘플 추천 `/mall/best`**: 「쏘플 추천」 표시가 붙은 상품만 모은 화면.
+- **마크다운 `/mall/<주소>.md`**: 준비물 화면·계산기·첫 화면(`/mall/index.md`)을 마크다운으로 내보내요(AI 검색·에이전트용). `noindex` + canonical 머리말이 붙고, 쿠팡 링크 대신 쏘플 화면 주소를 적어요.
+- **링크 미리보기 카드**: `/assets/img/og/mall/<주소>.jpg` (36장). 준비물 화면을 새로 만들면 카드를 만들고 `functions/_lib/og.js` 의 `OG_MALL` 에 주소를 더해요.
+- **검색엔진 알림**: 준비물 화면 구성이 크게 바뀌면 `mall-pages.js` 의 `MALL_PAGES_VER` 를 올려요. 다음 배포 때 쏘플파티몰 주소 전체를 IndexNow 로 다시 알려요.
+- **다음(카카오) 웹마스터도구**: 관리자 › 설정 › 검색 등록에 PIN 을 적으면 `robots.txt` 끝에 `#DaumWebMasterTool:…` 줄이 들어가요.
 - **추천 줄**: 첫 화면, 파티 가이드 글, 지점 화면, 목적별 화면, 테마 화면, 준비물 체크리스트 아래에 그 화면에 맞는 상품 몇 가지를 붙여요. 어떤 글에 어떤 준비물을 붙일지는 `functions/_lib/mall-guides.js` 의 `MAG_RULES`·`PURPOSE_MALL`·`THEME_MALL` 에 있어요.
 - **파일**: 상품·쿠팡 링크 `functions/_lib/mall-seed.js`(상품 `MALL_SEED`, 쿠팡 검색 링크 `MALL_LINKS`, 검색 위젯·배너 `MALL_WIDGETS`), 분류·묶음·카드 `functions/_lib/mall.js`, 화면에 쓰는 글 `functions/_lib/mall-guides.js`, 준비물 화면·추천 줄 `functions/_lib/mall-pages.js`, 화면 틀 `mall.html`·`mall/view.html`.
 - **상품 관리**: 관리자 → 쏘플파티몰에서 추가·수정·숨기기. 상품에 「장소·모임」을 체크하면 그 준비물 화면에 들어가요. `MALL_SEED_VERSION` 이 바뀌면 새 상품은 더하고, 관리자가 고치지 않은 상품만 새 내용을 따라가요.
