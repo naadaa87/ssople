@@ -185,6 +185,7 @@ ${arts ? `<h2 class="h3" style="margin-top:36px">읽어 보면 좋은 글</h2><d
 <div class="ml-notice"><h2 class="h4">쏘플파티몰 안내</h2><ul>
 <li>${esc(MALL_DISCLOSURE)}</li>
 <li>상품 정보와 가격, 배송, 재고는 쿠팡 화면이 기준이에요. 가격은 자주 바뀌어서 쏘플 화면에는 적지 않았어요.</li>
+<li>「쿠팡에서 보기」를 누르면 새 창에서 쿠팡이 열려요. 휴대폰에 쿠팡 앱이 깔려 있으면 쿠팡 앱으로, 없으면 쿠팡 모바일 웹으로 이어져요.</li>
 <li>주문과 결제, 배송, 교환, 환불은 쿠팡과 판매자가 맡아요. 상품 문의도 쿠팡에서 해 주세요.</li>
 <li>쏘플파티룸에서 데코를 붙이거나 음식을 데우기 전에는 <a class="link" href="/magazine/partyroom-etiquette">파티룸 이용 매너</a>와 지점 화면의 이용 안내를 먼저 확인해 주세요.</li>
 </ul></div>
