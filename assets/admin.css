@@ -568,3 +568,30 @@ button.tile:hover, a.tile:hover { border-color: var(--ink); }
   .gal-row { grid-template-columns: 72px minmax(0, 1fr); }
   .gal-row img { grid-row: span 4; width: 72px; height: 72px; align-self: start; }
 }
+
+/* 문의함 — 회신 초안 */
+.iq-draft { margin-top: 8px; border-left: 3px solid var(--red); background: #fff7f5; border-radius: 0 10px 10px 0; padding: 8px 12px; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; max-height: 92px; overflow: hidden; color: var(--ink-2, #333); }
+.iq-draft-hd { display: block; font-size: 12px; font-weight: 800; color: var(--red); margin-bottom: 2px; }
+.iq-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 22px; align-items: start; }
+.iq-src { position: sticky; top: 0; }
+.iq-fields { margin: 10px 0 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.iq-fields > div { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.iq-fields dt { color: var(--ash, #777); font-weight: 700; }
+.iq-fields dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.iq-free { background: var(--fog); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; margin-top: 10px; max-height: 240px; overflow: auto; font-size: 14px; line-height: 1.6; }
+.iq-free b { display: block; font-size: 12px; margin-bottom: 4px; }
+.iq-qs { margin-top: 10px; border: 1px solid #f2c7bd; background: #fff7f5; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; }
+.iq-qs ul { margin: 6px 0 0; padding-left: 18px; }
+.iq-qs li + li { margin-top: 4px; }
+.iq-text { margin-top: 10px; min-height: 340px; font-size: 15px; line-height: 1.65; }
+.iq-snips { margin-top: 12px; }
+.iq-snips .chips { gap: 6px; }
+.iq-checks { margin-top: 12px; border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; display: grid; gap: 6px; }
+.iq-checks label { display: flex; gap: 8px; align-items: flex-start; line-height: 1.5; }
+.iq-done { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #111; color: #fff; border-radius: 12px; padding: 10px 14px; font-weight: 700; }
+.iq-done .btn-ink { background: var(--red); border-color: var(--red); }
+@media (max-width: 860px) {
+  .iq-wrap { grid-template-columns: 1fr; }
+  .iq-src { position: static; }
+  .iq-text { min-height: 260px; }
+}

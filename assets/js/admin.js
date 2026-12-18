@@ -2165,29 +2165,123 @@ async function run(env) {
   }
 
   /* ================= 문의함 ================= */
-  const IQ = { status: 'all' };
+  // 문의마다 회신 초안이 미리 만들어져 있어요. 「회신하기」에서 고치고 → 문자 앱·메일 앱으로 보내거나 복사 → 「보냈어요」로 표시
+  const IQ = { status: 'todo' };
+  const IQ_ST = { new: ['red', '새 문의'], read: ['warn', '확인 중'], done: ['ok', '처리 끝'] };
+  const IQ_VIA = { sms: '문자', mail: '메일', kakao: '카카오톡', phone: '전화', copy: '복사해서 보냄' };
   async function inquiries() {
     const d = await SP.get('/api/admin/inquiries?status=' + IQ.status);
-    const ST = { new: ['red', '새 문의'], read: ['warn', '확인 중'], done: ['ok', '처리 끝'] };
-    main.innerHTML = hd('문의함', '제휴·협업, 기업·단체 행사, 공간 입점 상담이 여기로 와요. 접수일로부터 1년이 지나면 자동으로 지워져요.')
-      + `<div class="a-tools">${seg('iqSt', [['all', '전체'], ['new', '새 문의'], ['read', '확인 중'], ['done', '처리 끝']], IQ.status)}</div>
-      <div class="a-card">${d.items.map((q) => `<div class="rp"><div><div class="row wrap-ok" style="gap:6px">${B(ST[q.status][0], ST[q.status][1])}${B('ink', q.kindLabel)}<span class="small muted">${when(q.created_at)}</span></div>
-          <div style="margin-top:6px"><b>${esc(q.name || '')}</b>${q.org ? ` · ${esc(q.org)}` : ''} · <span class="mono">${esc(q.contact || '')}</span></div><div class="q">${esc(q.body || '')}</div>${q.memo ? `<p class="small" style="margin-top:6px;white-space:pre-wrap"><b>메모</b> ${esc(q.memo)}</p>` : ''}</div>
-          <div class="a-acts"><button class="btn btn-line btn-sm" type="button" data-iq="${q.id}">메모 · 상태</button></div></div>`).join('') || '<div class="a-empty">문의가 없어요.</div>'}</div>`;
+    main.innerHTML = hd('문의함', '창업·입점·위탁형·제휴·단체 행사 문의가 여기로 와요. 문의마다 회신 초안을 미리 써 두었어요. 「회신하기」에서 고쳐서 보내세요. 접수일로부터 1년이 지나면 자동으로 지워져요.')
+      + `<div class="a-tools">${seg('iqSt', [['todo', `회신 전${d.todo ? ' ' + d.todo : ''}`], ['new', '새 문의'], ['read', '확인 중'], ['done', '처리 끝'], ['all', '전체']], IQ.status)}</div>
+      <div class="a-card">${d.items.map((q) => {
+        const r = q.reply || {};
+        const sent = r.sentAt ? B('ok', `회신 보냄 ${when(r.sentAt).slice(5, 10).replace('-', '.')} · ${IQ_VIA[r.via] || ''}`) : '';
+        return `<div class="rp"><div><div class="row wrap-ok" style="gap:6px">${B(IQ_ST[q.status][0], IQ_ST[q.status][1])}${B('ink', q.kindLabel)}${sent}<span class="small muted">${when(q.created_at)}</span></div>
+          <div style="margin-top:6px"><b>${esc(q.name || '')}</b>${q.org ? ` · ${esc(q.org)}` : ''} · <span class="mono">${esc(q.contact || '')}</span></div><div class="q">${esc(q.body || '')}</div>
+          ${r.msg ? `<div class="iq-draft"><span class="iq-draft-hd">${r.sentAt ? '보낸 회신' : '회신 초안'}${r.edited ? ' · 고침' : ''}</span>${esc(String(r.msg).split('\n\n').slice(1, 3).join('\n') || r.msg)}</div>` : ''}
+          ${q.memo ? `<p class="small" style="margin-top:6px;white-space:pre-wrap"><b>메모</b> ${esc(q.memo)}</p>` : ''}</div>
+          <div class="a-acts"><button class="btn ${r.sentAt ? 'btn-line' : 'btn-red'} btn-sm" type="button" data-iqr="${q.id}">${r.sentAt ? '다시 회신' : '회신하기'}</button><button class="btn btn-line btn-sm" type="button" data-iq="${q.id}">메모 · 상태</button></div></div>`;
+      }).join('') || `<div class="a-empty">${IQ.status === 'todo' ? '회신할 문의가 없어요. 모두 답했어요.' : '문의가 없어요.'}</div>`}</div>`;
     onSeg(main, 'iqSt', (v) => { IQ.status = v; inquiries(); });
     main.onclick = (e) => {
+      const rb = e.target.closest('[data-iqr]');
+      if (rb) return replyModal(d.items.find((x) => String(x.id) === rb.dataset.iqr), d.snippets || []);
       const b = e.target.closest('[data-iq]'); if (!b) return;
-      const q = d.items.find((x) => String(x.id) === b.dataset.iq);
-      const m = SP.modal({
-        title: `${q.kindLabel} · ${q.name || ''}`,
-        body: `<div class="q" style="background:var(--fog);border-radius:10px;padding:12px;white-space:pre-wrap">${esc(q.body || '')}</div><p class="small" style="margin-top:8px">연락처 <span class="mono">${esc(q.contact || '')}</span></p>
-          <div class="field" style="margin-top:14px"><span class="label">상태</span>${seg('iqS', [['new', '새 문의'], ['read', '확인 중'], ['done', '처리 끝']], q.status === 'new' ? 'read' : q.status)}</div>
-          <div class="field"><label class="label" for="iqMemo">메모</label><textarea class="textarea" id="iqMemo" maxlength="1000" style="min-height:90px" placeholder="예) 전화 상담, 견적 보냄">${esc(q.memo || '')}${q.memo ? '\n' : ''}</textarea><p class="small muted" style="margin-top:6px">한 줄에 메모 하나씩 써 주세요. 저장하면 새로 쓴 줄 앞에 [26.11.29 16:20]처럼 입력한 날짜·시각이 자동으로 붙어요.</p></div>`,
-        foot: '<button class="btn btn-soft" data-x>닫기</button><button class="btn btn-ink" type="button" id="iqGo">저장</button>',
-      });
-      let st = q.status === 'new' ? 'read' : q.status;
-      onSeg(m.el, 'iqS', (v) => { st = v; });
-      m.$('#iqGo').onclick = async () => { try { await SP.post('/api/admin/inquiries/' + q.id, { status: st, memo: m.$('#iqMemo').value.trim() }); m.close(); refreshCounts(); inquiries(); } catch (er) { SP.fail(er); } };
+      memoModal(d.items.find((x) => String(x.id) === b.dataset.iq));
+    };
+  }
+  function memoModal(q) {
+    const m = SP.modal({
+      title: `${q.kindLabel} · ${q.name || ''}`,
+      body: `<div class="q" style="background:var(--fog);border-radius:10px;padding:12px;white-space:pre-wrap">${esc(q.body || '')}</div><p class="small" style="margin-top:8px">연락처 <span class="mono">${esc(q.contact || '')}</span></p>
+        <div class="field" style="margin-top:14px"><span class="label">상태</span>${seg('iqS', [['new', '새 문의'], ['read', '확인 중'], ['done', '처리 끝']], q.status === 'new' ? 'read' : q.status)}</div>
+        <div class="field"><label class="label" for="iqMemo">메모</label><textarea class="textarea" id="iqMemo" maxlength="1000" style="min-height:90px" placeholder="예) 전화 상담, 견적 보냄">${esc(q.memo || '')}${q.memo ? '\n' : ''}</textarea><p class="small muted" style="margin-top:6px">한 줄에 메모 하나씩 써 주세요. 저장하면 새로 쓴 줄 앞에 [26.11.29 16:20]처럼 입력한 날짜·시각이 자동으로 붙어요.</p></div>`,
+      foot: '<button class="btn btn-soft" data-x>닫기</button><button class="btn btn-ink" type="button" id="iqGo">저장</button>',
+    });
+    let st = q.status === 'new' ? 'read' : q.status;
+    onSeg(m.el, 'iqS', (v) => { st = v; });
+    m.$('#iqGo').onclick = async () => { try { await SP.post('/api/admin/inquiries/' + q.id, { status: st, memo: m.$('#iqMemo').value.trim() }); m.close(); refreshCounts(); inquiries(); } catch (er) { SP.fail(er); } };
+  }
+  function replyModal(q, snippets) {
+    const r = q.reply;
+    let ch = r.channel === 'mail' ? 'mail' : 'sms';
+    const cur = { msg: r.msg, mail: r.mail, subject: r.subject };
+    let dirty = false;
+    const fields = Object.entries(r.fields || {}).filter(([, v]) => v);
+    const smsHref = (t) => `sms:${r.phone}?&body=${encodeURIComponent(t)}`;
+    const mailHref = () => `mailto:${r.email}?subject=${encodeURIComponent(cur.subject || '')}&body=${encodeURIComponent(cur.mail || '')}`;
+    const m = SP.modal({
+      wide: true,
+      title: `회신하기 · ${q.name || ''} (${q.kindLabel})`,
+      body: `<div class="iq-wrap">
+        <section class="iq-src">
+          <h3 class="h4">문의 내용</h3>
+          <p class="small" style="margin-top:4px"><b>${esc(q.name || '')}</b>${q.org ? ` · ${esc(q.org)}` : ''} · <span class="mono">${esc(q.contact || '')}</span> · ${when(q.created_at)}</p>
+          ${fields.length ? `<dl class="iq-fields">${fields.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${/^https?:/.test(v) ? `<a class="link" href="${esc(v)}" target="_blank" rel="noopener">${esc(v.length > 46 ? v.slice(0, 44) + '…' : v)}</a>` : esc(v)}</dd></div>`).join('')}</dl>` : ''}
+          ${!fields.length || r.free ? `<div class="iq-free">${fields.length ? '<b>남긴 글</b>' : ''}${esc(fields.length ? r.free : (q.body || ''))}</div>` : ''}
+          ${r.questions.length ? `<div class="iq-qs"><b>물어본 것</b><ul>${r.questions.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+          ${q.memo ? `<p class="small" style="margin-top:10px;white-space:pre-wrap"><b>메모</b> ${esc(q.memo)}</p>` : ''}
+        </section>
+        <section class="iq-out">
+          <div class="row wrap-ok" style="justify-content:space-between;gap:8px"><h3 class="h4">회신 초안</h3>${seg('iqCh', [['sms', '문자 · 카톡'], ['mail', '이메일']], ch)}</div>
+          <div class="field" id="iqSubjWrap" style="margin-top:10px" ${ch === 'mail' ? '' : 'hidden'}><label class="label" for="iqSubj">메일 제목</label><input class="input" id="iqSubj" maxlength="120" value="${esc(cur.subject || '')}"></div>
+          <textarea class="textarea iq-text" id="iqText" aria-label="회신 내용">${esc(ch === 'mail' ? cur.mail : cur.msg)}</textarea>
+          <div class="row" style="justify-content:space-between;gap:8px;margin-top:4px"><span class="small muted" id="iqLen"></span><button class="btn btn-soft btn-sm" type="button" id="iqReset">자동 초안으로 되돌리기</button></div>
+          <div class="iq-snips"><span class="small muted">빠른 문구 — 누르면 커서 자리에 들어가요</span><div class="chips" style="margin-top:6px">${snippets.map(([k], i) => `<button class="chip" type="button" data-snip="${i}">${esc(k)}</button>`).join('')}</div></div>
+          ${r.checks.length ? `<div class="iq-checks"><b>보내기 전에 확인</b>${r.checks.map((c, i) => `<label><input type="checkbox" data-ck="${i}"> ${esc(c)}</label>`).join('')}</div>` : ''}
+          ${r.sentAt ? `<p class="small" style="margin-top:10px">${B('ok', '회신 보냄')} ${when(r.sentAt)} · ${esc(IQ_VIA[r.via] || '')}</p>` : ''}
+          <div class="iq-done" id="iqDone" hidden><span>보내셨나요?</span><div class="row" style="gap:6px"><button class="btn btn-ink btn-sm" type="button" id="iqSent">보냈어요로 표시</button><button class="btn btn-soft btn-sm" type="button" id="iqNot">아직이에요</button></div></div>
+        </section>
+      </div>`,
+      foot: `<button class="btn btn-soft" data-x>닫기</button><button class="btn btn-line" type="button" id="iqSave">초안 저장</button><button class="btn btn-line" type="button" id="iqCopy">${SP.icon('copy')}복사</button>
+        ${r.phone ? `<a class="btn btn-line" id="iqSms" href="#">${SP.icon('send')}문자 앱으로</a>` : ''}${r.email ? `<a class="btn btn-ink" id="iqMail" href="#">${SP.icon('send')}메일 앱으로</a>` : ''}`,
+      onClose: () => { if (dirty) saveDraft(true); },
+    });
+    const ta = m.$('#iqText');
+    let lastVia = 'copy';
+    const read = () => { if (ch === 'mail') { cur.mail = ta.value; cur.subject = m.$('#iqSubj').value; } else cur.msg = ta.value; };
+    const len = () => {
+      const t = ta.value; const n = [...t].length;
+      m.$('#iqLen').textContent = ch === 'mail' ? `${n}자` : `${n}자 · ${new TextEncoder().encode(t).length > 90 ? '장문 문자(LMS)로 가요' : '단문 문자'}`;
+    };
+    len();
+    ta.addEventListener('input', () => { dirty = true; len(); });
+    m.$('#iqSubj').addEventListener('input', () => { dirty = true; });
+    onSeg(m.el, 'iqCh', (v) => { read(); ch = v; ta.value = ch === 'mail' ? cur.mail : cur.msg; m.$('#iqSubjWrap').hidden = ch !== 'mail'; len(); });
+    async function saveDraft(quiet) {
+      read();
+      try { await SP.post(`/api/admin/inquiries/${q.id}/draft`, cur); dirty = false; r.msg = cur.msg; r.mail = cur.mail; r.subject = cur.subject; r.edited = true; if (!quiet) SP.toast('초안을 저장했어요.'); }
+      catch (er) { if (!quiet) SP.fail(er); }
+    }
+    m.$('#iqSave').onclick = () => saveDraft(false);
+    m.$('#iqReset').onclick = async () => {
+      if (!(await SP.confirm('고친 내용을 지우고 자동으로 만든 초안으로 되돌릴까요?', { ok: '되돌리기' }))) return;
+      try { await SP.post(`/api/admin/inquiries/${q.id}/draft`, { reset: true }); Object.assign(cur, r.auto); ta.value = ch === 'mail' ? cur.mail : cur.msg; m.$('#iqSubj').value = cur.subject; dirty = false; len(); SP.toast('자동 초안으로 되돌렸어요.'); }
+      catch (er) { SP.fail(er); }
+    };
+    m.el.addEventListener('click', (e) => {
+      const sb = e.target.closest('[data-snip]'); if (!sb) return;
+      const t = snippets[Number(sb.dataset.snip)][1];
+      const a = ta.selectionStart ?? ta.value.length, z = ta.selectionEnd ?? a;
+      const before = ta.value.slice(0, a), after = ta.value.slice(z);
+      const add = (before && !/\n$/.test(before) ? '\n' : '') + t + (after && !/^\n/.test(after) ? '\n' : '');
+      ta.value = before + add + after; ta.focus(); ta.selectionStart = ta.selectionEnd = (before + add).length;
+      dirty = true; len();
+    });
+    const ask = (via) => { lastVia = via; m.$('#iqDone').hidden = false; };
+    // ▶ 답변 적기 자리가 남아 있으면 한 번 더 물어봐요
+    const unfilled = (t) => /▶/.test(t);
+    const warnFill = (t) => { if (!unfilled(t)) return true; if (t === cur.mail && ch !== 'mail') m.$('#iqCh [data-v="mail"]').click(); SP.toast('▶ 표시한 자리에 아직 답을 적지 않았어요. 채우고 보내 주세요.', true); ta.focus(); const i = ta.value.indexOf('▶'); if (i >= 0) { ta.selectionStart = i; ta.selectionEnd = ta.value.indexOf('\n', i) > 0 ? ta.value.indexOf('\n', i) : ta.value.length; } return false; };
+    m.$('#iqCopy').onclick = async () => { read(); if (!warnFill(ch === 'mail' ? cur.mail : cur.msg)) return; await SP.copy(ch === 'mail' ? `${cur.subject}\n\n${cur.mail}` : cur.msg, '복사했어요. 카카오톡이나 문자에 붙여넣어 보내세요.'); if (dirty) saveDraft(true); ask('copy'); };
+    if (m.$('#iqSms')) m.$('#iqSms').onclick = (e) => { read(); if (!warnFill(ch === 'mail' ? cur.mail : cur.msg)) { e.preventDefault(); return; } m.$('#iqSms').href = smsHref(ch === 'mail' ? cur.mail : cur.msg); if (dirty) saveDraft(true); setTimeout(() => ask('sms'), 400); };
+    if (m.$('#iqMail')) m.$('#iqMail').onclick = (e) => { read(); if (!warnFill(cur.mail)) { e.preventDefault(); return; } m.$('#iqMail').href = mailHref(); if (dirty) saveDraft(true); setTimeout(() => ask('mail'), 400); };
+    m.$('#iqNot').onclick = () => { m.$('#iqDone').hidden = true; };
+    m.$('#iqSent').onclick = async () => {
+      read();
+      try {
+        await SP.post(`/api/admin/inquiries/${q.id}/sent`, { via: lastVia, text: lastVia === 'mail' ? `${cur.subject}\n\n${cur.mail}` : (ch === 'mail' ? cur.mail : cur.msg) });
+        dirty = false; m.close(); SP.toast('회신 보냄으로 표시했어요. 메모에도 남겼어요.'); refreshCounts(); inquiries();
+      } catch (er) { SP.fail(er); }
     };
   }
 

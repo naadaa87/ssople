@@ -10,6 +10,7 @@ import { loadPlan, summarize } from './seasons.js';
 import { getPlan, loadMarks, planSummary } from './season-plan.js';
 import { endGuestSessions } from './hostcenter.js';
 import { bumpContent } from './edge.js';
+import { draftReply, SNIPPETS } from './replies.js';
 
 export function register(route) {
   route('GET', '/api/admin/overview', async (c) => {
@@ -239,9 +240,62 @@ export function register(route) {
   };
   route('GET', '/api/admin/inquiries', async (c) => {
     await c.needAdmin();
-    const st = ['new', 'read', 'done', 'all'].includes(c.q.get('status')) ? c.q.get('status') : 'all';
-    const rows = (await c.db.prepare(`SELECT * FROM inquiries ${st === 'all' ? '' : 'WHERE status = ?'} ORDER BY id DESC LIMIT 200`).bind(...(st === 'all' ? [] : [st])).all()).results || [];
-    return { items: rows.map((r) => ({ ...r, kindLabel: INQUIRY_KINDS[r.kind] || r.kind, ih: undefined })) };
+    const st = ['new', 'read', 'done', 'all', 'todo'].includes(c.q.get('status')) ? c.q.get('status') : 'all';
+    const where = st === 'all' ? '' : st === 'todo' ? "WHERE i.status != 'done' AND r.sent_at IS NULL" : 'WHERE i.status = ?';
+    const rows = (await c.db.prepare(`SELECT i.*, r.msg AS r_msg, r.mail AS r_mail, r.subject AS r_subject, r.via AS r_via, r.sent_at AS r_sent_at FROM inquiries i LEFT JOIN inquiry_replies r ON r.iid = i.id ${where} ORDER BY i.id DESC LIMIT 200`).bind(...(where.includes('?') ? [st] : [])).all()).results || [];
+    // 회신 초안 — 지점 목록(단체 문의 추천)·설정(요금·연락처)으로 만들고, 관리자가 고쳐 둔 게 있으면 그걸 보여 줘요
+    const [stg, spaces] = await Promise.all([getSettings(c.db), loadSpaces(c.db).catch(() => [])]);
+    const todo = await c.db.prepare(`SELECT COUNT(*) AS n FROM inquiries i LEFT JOIN inquiry_replies r ON r.iid = i.id WHERE i.status != 'done' AND r.sent_at IS NULL`).first();
+    return {
+      todo: (todo && todo.n) || 0,
+      snippets: SNIPPETS.map(([k, v]) => [k, k === '카카오톡 채널' ? `카카오톡 쏘플 파트너 채널: ${stg['kakao.partner_url'] || ''}` : v]),
+      items: rows.map((r) => {
+        const d = draftReply(r, stg, spaces);
+        const reply = { ...d, auto: { msg: d.msg, mail: d.mail, subject: d.subject }, edited: !!(r.r_msg || r.r_mail), sentAt: r.r_sent_at || null, via: r.r_via || null };
+        if (r.r_msg) reply.msg = r.r_msg;
+        if (r.r_mail) reply.mail = r.r_mail;
+        if (r.r_subject) reply.subject = r.r_subject;
+        const out = { ...r, kindLabel: INQUIRY_KINDS[r.kind] || r.kind, ih: undefined, reply };
+        for (const k of ['r_msg', 'r_mail', 'r_subject', 'r_via', 'r_sent_at']) delete out[k];
+        return out;
+      }),
+    };
+  });
+  // 고친 회신 초안 저장 (reset: true 면 자동 초안으로 되돌림)
+  route('POST', '/api/admin/inquiries/:id/draft', async (c) => {
+    await c.needAdmin();
+    const id = int(c.params.id, { min: 1 });
+    const b = await c.body();
+    if (!(await c.db.prepare('SELECT id FROM inquiries WHERE id = ?').bind(id).first())) throw new HttpError(404, '문의를 찾을 수 없어요.');
+    if (b.reset) {
+      await c.db.prepare('UPDATE inquiry_replies SET msg = NULL, mail = NULL, subject = NULL, updated_at = ? WHERE iid = ?').bind(nowIso(), id).run();
+      return { ok: true };
+    }
+    const msg = str(b.msg, { max: 4000, multiline: true }) || null;
+    const mail = str(b.mail, { max: 6000, multiline: true }) || null;
+    const subject = str(b.subject, { max: 120 }) || null;
+    await c.db.prepare(`INSERT INTO inquiry_replies (iid, msg, mail, subject, updated_at) VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(iid) DO UPDATE SET msg = excluded.msg, mail = excluded.mail, subject = excluded.subject, updated_at = excluded.updated_at`).bind(id, msg, mail, subject, nowIso()).run();
+    return { ok: true };
+  });
+  // 회신 보냄 표시 — 보낸 방법·내용을 남기고, 메모에 날짜와 함께 한 줄, 새 문의는 「확인 중」으로
+  route('POST', '/api/admin/inquiries/:id/sent', async (c) => {
+    await c.needAdmin();
+    const id = int(c.params.id, { min: 1 });
+    const b = await c.body();
+    const VIA = { sms: '문자', mail: '메일', kakao: '카카오톡', phone: '전화', copy: '직접 붙여넣기' };
+    const via = VIA[b.via] ? b.via : 'copy';
+    const text = str(b.text, { max: 6000, multiline: true }) || null;
+    const q = await c.db.prepare('SELECT status, memo FROM inquiries WHERE id = ?').bind(id).first();
+    if (!q) throw new HttpError(404, '문의를 찾을 수 없어요.');
+    const at = nowIso();
+    const memo = stampMemo(q.memo, [q.memo || '', `회신 보냄 (${VIA[via]})`].filter(Boolean).join('\n'));
+    await c.db.batch([
+      c.db.prepare(`INSERT INTO inquiry_replies (iid, via, sent_at, sent_text, updated_at) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(iid) DO UPDATE SET via = excluded.via, sent_at = excluded.sent_at, sent_text = excluded.sent_text, updated_at = excluded.updated_at`).bind(id, via, at, text, at),
+      c.db.prepare('UPDATE inquiries SET status = ?, memo = ? WHERE id = ?').bind(q.status === 'new' ? 'read' : q.status, memo, id),
+    ]);
+    return { ok: true, sentAt: at };
   });
   route('POST', '/api/admin/inquiries/:id', async (c) => {
     await c.needAdmin();

@@ -4,7 +4,7 @@ import { SEED_SPACES, SEED_VERSION, SEED_PREV } from './seed-spaces.js';
 import { MALL_SEED, MALL_SEED_VERSION } from './mall-seed.js';
 import { HttpError, lit, nowIso, parseJSON, chunk } from './util.js';
 
-export const SCHEMA_VERSION = 15;
+export const SCHEMA_VERSION = 16;
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`,
@@ -83,6 +83,8 @@ const SCHEMA = [
   // v15: 쏘플파티몰 — 쏘플이 고른 파티 준비물 (쿠팡 파트너스 링크). pid: 첫 상품 목록(mall-seed.js)에서 온 상품 표시
   `CREATE TABLE IF NOT EXISTS mall_items (id INTEGER PRIMARY KEY AUTOINCREMENT, pid TEXT, cat TEXT NOT NULL, name TEXT NOT NULL, note TEXT, url TEXT NOT NULL, img TEXT, tags TEXT, pick INTEGER NOT NULL DEFAULT 0, sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, clicks INTEGER NOT NULL DEFAULT 0, created_at TEXT, updated_at TEXT)`,
   `CREATE INDEX IF NOT EXISTS idx_mall_items ON mall_items(active, cat, sort)`,
+  // v16: 문의함 회신 — 관리자가 고친 회신 초안(문자·메일)과 보낸 기록 (문의가 지워지면 같이 지움)
+  `CREATE TABLE IF NOT EXISTS inquiry_replies (iid INTEGER PRIMARY KEY, msg TEXT, mail TEXT, subject TEXT, via TEXT, sent_at TEXT, sent_text TEXT, updated_at TEXT)`,
 ];
 
 let ready = null;
@@ -521,6 +523,7 @@ export async function housekeep(db) {
   await db.batch([
     db.prepare('DELETE FROM clicks WHERE at < ?').bind(ago(400)),
     db.prepare('DELETE FROM inquiries WHERE created_at < ?').bind(ago(365)),
+    db.prepare('DELETE FROM inquiry_replies WHERE iid NOT IN (SELECT id FROM inquiries)'),
     db.prepare(`UPDATE visits SET note = NULL WHERE note LIKE '예약번호 %' AND decided_at IS NOT NULL AND decided_at < ?`).bind(ago(90)),
     db.prepare('DELETE FROM invite_rsvps WHERE invite_id IN (SELECT id FROM invites WHERE COALESCE(d, substr(created_at, 1, 10)) < ?)').bind(y1),
     db.prepare('DELETE FROM invites WHERE COALESCE(d, substr(created_at, 1, 10)) < ?').bind(y1),
