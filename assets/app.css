@@ -2674,6 +2674,11 @@ body[data-page="startup"] section[id] { scroll-margin-top: calc(var(--hd) + 64px
 .ml-mini-go { margin-top: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 700; color: var(--red); }
 .ml-strip-disc { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--graphite); }
 /* 대가성 문구 — 상품보다 위에, 본문과 다른 색으로 (쿠팡 파트너스 경제적 이해관계 표시 가이드) */
+/* 쿠팡 링크가 있는 화면 맨 위 대가성 문구 — 머리 메뉴 바로 아래, 제목보다 먼저 (따라다니지 않는 고정 띠) */
+.ad-top { background: var(--red-tint); border-bottom: 1px solid #f6d3cc; }
+.ad-top p { margin: 0; padding: 11px 0; color: var(--red); font-size: 14.5px; font-weight: 800; line-height: 1.5; }
+.ad-top b { margin-right: 4px; }
+@media (max-width: 760px) { .ad-top p { font-size: 13.5px; padding: 9px 0; } }
 .ml-ad { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: var(--red-tint); color: var(--red); font-size: 13.5px; font-weight: 700; line-height: 1.5; }
 .mag-body .ml-ad-top { margin: 0 0 22px; font-size: 14.5px; }
 .ml-cp .ml-ad { margin-bottom: 14px; }

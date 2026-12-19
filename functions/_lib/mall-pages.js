@@ -1,7 +1,7 @@
 // 쏘플파티몰 준비물 화면(/mall/<slug>)과, 다른 화면에 끼워 넣는 추천 줄
 //  - /mall/home-party 처럼 장소·상황·분류마다 주소가 따로 있어서 "홈파티 준비물" 같은 검색어에 화면 하나가 답해요.
 //  - 파티 가이드 글·지점·목적별·테마 화면 아래에는 그 화면에 맞는 상품 몇 가지를 추천 줄로 붙여요.
-import { MALL_CATS, MALL_SETS, MALL_DISCLOSURE, publicItem, mallSections, mallCard, setCards, pickItems, mallStrip, moreLinks, coupangBox, setPath, catPath, setOf, catOf, mallViewOf } from './mall.js';
+import { MALL_CATS, MALL_SETS, MALL_DISCLOSURE, AD_TOP, publicItem, mallSections, mallCard, setCards, pickItems, mallStrip, moreLinks, coupangBox, setPath, catPath, setOf, catOf, mallViewOf } from './mall.js';
 import { SET_GUIDES, CAT_GUIDES, MALL_SEASONS, MALL_FAQ, magMallTarget, PURPOSE_MALL, THEME_MALL } from './mall-guides.js';
 import { MALL_LINKS, MALL_WIDGETS } from './mall-seed.js';
 import { faqJsonLd, breadcrumbJsonLd, magCards } from './seo.js';
@@ -166,7 +166,6 @@ export function mallViewMeta(view, rows, origin) {
 <h1 class="h1">${esc(g.label)} <span class="area-count">${list.length}가지</span></h1>
 <p class="lead">${esc(g.lead)}</p>
 <p class="mv-meta"><span>쏘플파티룸 편집팀</span>${updated ? `<span><time datetime="${updated}">${kDate(updated)}</time> 업데이트</span>` : ''}<button class="btn btn-ghost btn-sm" type="button" data-share="${esc(`${g.label} ${list.length}가지`)}">${icon('share', 'sm')}공유</button></p>
-<p class="ml-disc">${icon('info', 'sm')}<span>${esc(MALL_DISCLOSURE)}</span></p>
 ${sumHtml}
 ${moreLinks(links.filter((l) => !l.cat || kind === 'cat'), at)}
 </div></section>
@@ -212,6 +211,7 @@ ${arts ? `<h2 class="h3" style="margin-top:36px">읽어 보면 좋은 글</h2><d
       plan.steps ? { '@context': 'https://schema.org', '@type': 'HowTo', name: `${plan.occ} 준비 순서`, inLanguage: 'ko-KR', step: plan.steps.map(([w, t], i) => ({ '@type': 'HowToStep', position: i + 1, name: w, text: t, url: `${origin}${path}#plan` })) } : null,
     ].filter(Boolean),
     html: { '#mvRoot': html },
+    adTop: true,   // 쿠팡 링크가 있는 화면 — 맨 위에 대가성 문구
   };
 }
 
@@ -342,12 +342,13 @@ export function mallHomeExtras(rows, origin, month) {
 }
 
 /* ---------------- 다른 화면에 끼워 넣는 추천 줄 ---------------- */
-function setStrip(rows, id, { at, title, sub, n = 8 } = {}) {
+// inner: 쿠팡이 아니라 쏘플파티몰 준비물 화면으로 보내는 줄 (지점·목적별·테마·첫 화면). 쿠팡 링크와 광고 문구는 쏘플파티몰 화면과 파티 가이드 글에만 둬요.
+function setStrip(rows, id, { at, title, sub, n = 8, inner = false } = {}) {
   const s = setOf(id), g = SET_GUIDES[id];
   if (!s || !g) return '';
   const mine = inSet(rows, id);
   if (mine.length < MIN) return '';
-  return mallStrip(pickItems(rows, { sets: [id], n }), { title: title || `${g.label}, 쿠팡에서 바로`, sub: sub || `쏘플이 고른 ${g.label} ${mine.length}가지 가운데 몇 가지예요.`, more: [setPath(s), `${mine.length}가지 모두 보기`], at });
+  return mallStrip(pickItems(rows, { sets: [id], n }), { title: title || (inner ? `${g.label}, 쏘플파티몰에서` : `${g.label}, 쿠팡에서 바로`), sub: sub || `쏘플이 고른 ${g.label} ${mine.length}가지 가운데 몇 가지예요.`, more: [setPath(s), `${mine.length}가지 모두 보기`], at, hrefOf: inner ? (p) => `${setPath(s)}#p-${p.id}` : null });
 }
 
 /** 파티 가이드 글 아래 */
@@ -363,17 +364,17 @@ export function magStrip(rows, slug) {
 }
 /** 지점 화면 아래 — 파티룸에 들고 가면 좋은 소모품 */
 export function roomStrip(rows, s) {
-  return setStrip(rows, 'room', { at: `room:${s.code}`, title: '이 지점에 챙겨 가면 좋은 준비물', sub: '테이블·냉장고 같은 큰 물건은 지점에 있어요. 풍선과 식기, 간식 같은 소모품만 챙기세요.' });
+  return setStrip(rows, 'room', { at: `room:${s.code}`, inner: true, title: '이 지점에 챙겨 가면 좋은 준비물', sub: '테이블·냉장고 같은 큰 물건은 지점에 있어요. 풍선과 식기, 간식 같은 소모품만 챙기세요.' });
 }
 /** 목적별 화면(/purpose-birthday …) */
 export function purposeStrip(rows, key) {
   const id = PURPOSE_MALL[key];
-  return id ? setStrip(rows, id, { at: `purpose:${key}` }) : '';
+  return id ? setStrip(rows, id, { at: `purpose:${key}`, inner: true }) : '';
 }
 /** 테마 화면(/theme/boardgame …) */
 export function themeStrip(rows, slug) {
   const id = THEME_MALL[slug];
-  return id ? setStrip(rows, id, { at: `theme:${slug}` }) : '';
+  return id ? setStrip(rows, id, { at: `theme:${slug}`, inner: true }) : '';
 }
 /** 준비물 체크리스트(/planner) */
 export function plannerStrip(rows) {
@@ -386,7 +387,9 @@ export function homeStrip(rows, month) {
   if (!season) return '';
   const sets = season.sets.map(setOf).filter((x) => x && SET_GUIDES[x.id] && inSet(rows, x.id).length >= MIN);
   if (!sets.length) return '';
-  return mallStrip(pickItems(rows, { sets: sets.map((x) => x.id), n: 10 }), { title: season.title, sub: season.desc, more: [setPath(sets[0]), `${SET_GUIDES[sets[0].id].label} 보기`], at: 'home' });
+  // 첫 화면은 쏘플파티룸 소개 화면이라 쿠팡으로 바로 보내지 않고 쏘플파티몰 준비물 화면으로 보내요
+  const hrefOf = (p) => { const s = sets.find((x) => p.tags.includes(x.id)) || sets[0]; return `${setPath(s)}#p-${p.id}`; };
+  return mallStrip(pickItems(rows, { sets: sets.map((x) => x.id), n: 10 }), { title: season.title, sub: season.desc, more: [setPath(sets[0]), `${SET_GUIDES[sets[0].id].label} 보기`], at: 'home', hrefOf });
 }
 
 /** llms-full.txt 에 넣을 쏘플파티몰 안내 (묶음별 첫 문장 · 질문과 답) */

@@ -13,7 +13,7 @@ import { OG_ROOMS, OG_AREAS, ogImg } from './og.js';
 import { publicGallery, photoKeys, galleryAt, isReal, galleryRaw } from './gallery.js';
 import { homeBlocks, roomsBlocks, locationsBlocks, areaChipsHtml, roomPriceHtml, roomBookHtml, nearRoomsHtml, galleryBlocks, roomCardHtml } from './ssr-lists.js';
 import { edgeServe, contentVersion, setEdge, normQuery, assetTag } from './edge.js';
-import { loadMall, mallBlocks, MALL_DISCLOSURE } from './mall.js';
+import { loadMall, mallBlocks, AD_TOP } from './mall.js';
 import { mallHomeExtras, magStrip, roomStrip, purposeStrip, plannerStrip, homeStrip, mallFeed } from './mall-pages.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -76,6 +76,8 @@ export async function renderPage(context, template, metaFn) {
         for (const j of meta?.jsonld || []) el.append(jsonLdTag(j), { html: true });
       },
     });
+  // 쿠팡 링크가 있는 화면 — 본문 맨 위(제목보다 먼저)에 대가성 문구
+  if (meta?.adTop) rw.on('main', { element(el) { el.prepend(AD_TOP, { html: true }); } });
   for (const [sel, htmlStr] of Object.entries(injected)) rw.on(sel, { element(el) { el.setInnerContent(htmlStr, { html: true }); } });
   // 화면 틀의 자리 뒤에 덧붙이는 조각 (쏘플파티몰 추천 줄처럼, 화면 스크립트가 다시 그리지 않는 자리)
   for (const [sel, htmlStr] of Object.entries(meta?.after || {})) if (htmlStr) rw.on(sel, { element(el) { el.after(htmlStr, { html: true }); } });
@@ -219,11 +221,13 @@ async function buildStatic(context, tpl) {
   for (const [sel, htmlStr] of Object.entries(blocks || {})) rw.on(sel, { element(el) { el.setInnerContent(htmlStr, { html: true }); } });
   if (strip && stripAt === 'mag') {
     // 글 본문 끝, 자주 묻는 질문 앞에 (질문이 없는 글은 본문 맨 끝에)
-    // 글 첫 부분에도 대가성 문구를 보여 줘요 (공정위 심사지침 — 게시물 제목이나 첫 부분에, 본문과 구분되게)
     let done = false;
-    rw.on('.mag-body', { element(el) { el.prepend(`<p class="ml-ad ml-ad-top">${MALL_DISCLOSURE}</p>`, { html: true }); el.onEndTag((end) => { if (!done) end.before(strip, { html: true }); }); } })
+    rw.on('.mag-body', { element(el) { el.onEndTag((end) => { if (!done) end.before(strip, { html: true }); }); } })
       .on('.mag-body .mag-faq', { element(el) { if (!done) { done = true; el.before(strip, { html: true }); } } });
   } else if (strip) rw.on(stripAt, { element(el) { el.after(strip, { html: true }); } });
+  // 쿠팡 링크가 들어간 화면(쏘플파티몰 · 쿠팡 추천 줄이 붙은 파티 가이드 글 · 준비물 체크리스트)은 본문 맨 위, 제목보다 먼저 대가성 문구를 보여 줘요
+  // (쿠팡 파트너스 최종 승인 기준 「활동 게시물 최상단 혹은 제목」). 지점·첫 화면·목적별·테마 화면의 추천 줄은 쏘플파티몰로 보내는 링크라 해당 없어요.
+  if ((page === '/mall' && blocks) || /link\.coupang\.com|coupa\.ng/.test(strip)) rw.on('main', { element(el) { el.prepend(AD_TOP, { html: true }); } });
   // 개인정보처리방침 — GA4를 켰으면 서버에서부터 GA 사용 안내를 보이게 (스크립트를 안 읽는 로봇·화면에도 맞는 문구가 나가게)
   // 설정에 따라 보이는 문단 (data-if="키=값") — 호스트 이용 안내의 노출 기간 문구처럼
   rw.on('[data-if]', { element(el) { const [k, v] = String(el.getAttribute('data-if') || '').split('='); if (String(st[k] ?? '') === v) el.removeAttribute('hidden'); else el.setAttribute('hidden', ''); } });

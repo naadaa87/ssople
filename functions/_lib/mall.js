@@ -6,6 +6,9 @@ import { HttpError, str, int, nowIso } from './util.js';
 import { bumpContent } from './edge.js';
 
 export const MALL_DISCLOSURE = '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
+/** 쿠팡 링크가 있는 화면의 맨 위(머리 메뉴 바로 아래, 제목보다 먼저)에 붙이는 대가성 문구.
+ *  쿠팡 파트너스 최종 승인 기준: 「대가성 문구는 활동 게시물 최상단 혹은 제목에」 — 본문과 다른 색·굵기로 보여 줘요. */
+export const AD_TOP = `<div class="ad-top" role="note"><div class="wrap"><p><b>[광고]</b> ${MALL_DISCLOSURE}</p></div></div>`;
 
 // 분류 순서 = 화면에 보이는 순서예요. 쏘플파티몰이라 파티 소품(데코·생일·시즌·게임·놀이·포토·식기·선물)을 먼저, 먹을 것과 야외·뒷정리 용품을 뒤에 둬요.
 export const MALL_CATS = [
@@ -151,8 +154,11 @@ export function pickItems(rows, { sets = [], cats = [], n = 8 } = {}) {
  * 추천 줄 — 가이드 글·지점·목적별 화면에 끼워 넣어요. 쿠팡 파트너스 링크가 있는 곳이라 대가성 문구를 함께 보여 줘요.
  * more: [주소, 글자] · at: 자리 이름(GA) · 상품이 3개보다 적으면 그리지 않아요
  */
-export function mallStrip(list, { title, sub = '', more = null, at = '' } = {}) {
+export function mallStrip(list, { title, sub = '', more = null, at = '', hrefOf = null } = {}) {
   if (!list || list.length < 3) return '';
+  // hrefOf 가 있으면 쿠팡이 아니라 쏘플파티몰 화면으로 보내는 줄이에요 (지점·첫 화면처럼 광고 화면이 아닌 곳). 쿠팡 링크가 없으니 대가성 문구도 넣지 않아요.
+  if (hrefOf) return `<section class="ml-strip ml-strip-in" aria-label="${esc(title)}"><div class="ml-strip-hd"><div><h2 class="h3">${icon('bag')}${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>${more ? `<a class="ml-strip-more" href="${esc(more[0])}">${esc(more[1])}${icon('chev-r', 'sm')}</a>` : ''}</div>
+<div class="ml-strip-row">${list.map((p) => `<a class="ml-mini" href="${esc(hrefOf(p))}"${at ? ` data-mall-at="${esc(at)}"` : ''}><span class="ml-mini-img">${pic(p, false)}</span><b>${esc(p.name)}</b><span class="ml-mini-go">쏘플파티몰에서 보기${icon('chev-r', 'sm')}</span></a>`).join('')}</div></section>`;
   // 대가성 문구는 상품보다 위에 둬요 (쿠팡 파트너스 「경제적 이해관계 표시 가이드」 — 광고 배너·링크·이미지 아래에 적는 것은 가이드 위반)
   return `<section class="ml-strip" aria-label="${esc(title)}"><p class="ml-ad">${esc(MALL_DISCLOSURE)}</p><div class="ml-strip-hd"><div><h2 class="h3">${icon('bag')}${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>${more ? `<a class="ml-strip-more" href="${esc(more[0])}">${esc(more[1])}${icon('chev-r', 'sm')}</a>` : ''}</div>
 <div class="ml-strip-row">${list.map((p) => mallMini(p, at)).join('')}</div></section>`;
