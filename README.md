@@ -102,7 +102,7 @@
 | `functions/` | 서버 기능 (Cloudflare Pages Functions) — API, 지점·지역 화면 서버 렌더링, 공유 미리보기, 사이트맵, RSS, 검색 노출 설정(`_lib/seo.js`), 대표 주소 이동(`_middleware.js`) |
 | `functions/_lib/seed-spaces.js` | 지점 공개 정보·소개 글과 네이버 예약 링크 (내부 정보 제외) |
 | `functions/_lib/area-guides.js` | 지역·동네 화면 안내 글·FAQ (서버 렌더링) |
-| `functions/_lib/magazine-index.js` | 파티 가이드 글 목록 (사이트맵·RSS·지역·지점 화면 연결용) |
+| `functions/_lib/magazine-index.js` | 파티 가이드 글 목록 (사이트맵·RSS·지역·지점 화면 연결용). 메가스팟 안내처럼 검색으로만 들어오는 글은 `SEARCH_GUIDES` 에 적어요 (사이트맵·llms.txt 에만 들어가고 글 목록에는 안 나와요) |
 | `functions/_lib/live.js` | 온라인 파티룸 API — 내 정보, 미니게임 랭킹, 개선 요청 게시판, 관리자 |
 | `wrangler.toml` | DB·사진 저장소 연결 설정 |
 | `_routes.json` | 서버 기능을 거치는 주소 목록 |

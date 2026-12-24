@@ -418,7 +418,7 @@ const MAG_RULES = [
   [/rooftop-terrace/, { set: 'picnic' }],
   [/home-party/, { set: 'home' }],
   [/^online-/, { set: 'home' }],
-  [/(filming-rental|study-club|partyroom-history|what-is-partyroom|ssople-story|unmanned|partyroom-vs)/, null],
+  [/(konkuk-large-venue|filming-rental|study-club|partyroom-history|what-is-partyroom|ssople-story|unmanned|partyroom-vs)/, null],
 ];
 export function magMallTarget(slug) {
   for (const [re, t] of MAG_RULES) if (re.test(slug)) return t;
