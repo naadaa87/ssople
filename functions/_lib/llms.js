@@ -5,7 +5,7 @@ import { loadSpaces } from './spaces.js';
 import { domainLive, areaPaths, featList, bookTarget, BRAND_FACTS } from './seo.js';
 import { siteBase } from './ssr.js';
 import { AREA_GUIDES } from './area-guides.js';
-import { MAGAZINE } from './magazine-index.js';
+import { MAGAZINE, SEARCH_GUIDES } from './magazine-index.js';
 import { GAMES } from './games-index.js';
 import { THEMES, themeList, themePath } from './themes.js';
 import { nm, won, addrOk, locality, station, stats, areaFaq } from './answers.js';
@@ -74,6 +74,8 @@ export function llmsText(base, st, spaces, mall = []) {
   for (const s of spaces) out.push(roomLine(base, s));
   out.push('', '## 파티 가이드', '');
   for (const m of MAGAZINE) out.push(`- [${m.title}](${base}/magazine/${m.slug}): ${clean(m.desc)}`);
+  out.push('', '## 50명 넘는 행사 (쏘플파티룸 지점이 아닌 별도 행사장)', '');
+  for (const m of SEARCH_GUIDES) out.push(`- [${m.title}](${base}/magazine/${m.slug}): ${clean(m.desc)}`);
   if (mall.length) {
     out.push('', '## 쏘플파티몰 (파티 준비물)', '',
       `쏘플파티룸이 고른 파티 준비물 ${mall.length}가지를 장소·모임·분류별로 모아 둔 곳이에요. 주문·결제·배송은 쿠팡에서 하고, 쏘플파티몰은 쿠팡 파트너스 활동으로 수수료를 받아요.`, '',

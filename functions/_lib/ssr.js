@@ -7,7 +7,7 @@ import { getSettings } from './db.js';
 import { REGION_SLUGS, AREA_SLUGS, regionPath, areaPath, domainLive, canonicalHostOf, verifyTags, orgJsonLd, websiteJsonLd, roomJsonLd, breadcrumbJsonLd, areaJsonLd, areaHtml, areaPaths, findArea, jsonLdTag, minPrice, featList, faqJsonLd, areaGuidePairs, areaGuideDesc, BRAND_FACTS } from './seo.js';
 import { roomFaq, roomDesc, areaFaq, summaryHtml, faqHtml, addrOk, nm, stats, won as wonA } from './answers.js';
 import { THEMES, themesFor, themePath, themeList, themeChipsHtml, roomThemeLinks } from './themes.js';
-import { MAGAZINE } from './magazine-index.js';
+import { MAGAZINE, SEARCH_GUIDES } from './magazine-index.js';
 import { GAMES } from './games-index.js';
 import { OG_ROOMS, OG_AREAS, ogImg } from './og.js';
 import { publicGallery, photoKeys, galleryAt, isReal, galleryRaw } from './gallery.js';
@@ -464,7 +464,7 @@ export async function sitemapUrls(env, origin) {
     '/purpose-birthday', '/purpose-bridal', '/purpose-yearend', '/purpose-workshop', '/purpose-filming', '/purpose-reunion', '/terms', '/privacy', '/policy', '/host-terms'];
   const urls = pages.map((p) => ({ loc: origin + p }));
   urls.push({ loc: origin + '/magazine' });
-  for (const m of MAGAZINE) urls.push({ loc: `${origin}/magazine/${m.slug}`, lastmod: m.date });
+  for (const m of [...MAGAZINE, ...SEARCH_GUIDES]) urls.push({ loc: `${origin}/magazine/${m.slug}`, lastmod: m.date });
   urls.push({ loc: origin + '/games' });
   for (const g of GAMES) urls.push({ loc: `${origin}/games/${g.slug}` });
   try {
