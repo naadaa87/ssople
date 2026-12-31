@@ -1,4 +1,5 @@
 // 회원 가입·로그인 + 마이페이지(내 정보·알림·활동·쏘플 클럽)
+import { ssoTicketOk, ssoGo } from './family-sso.js';
 import {
   HttpError, str, int, nowIso, todayKST, addDays, dayDiff, isYmd, ageOn, sha256hex, safeEqual, maskPhones, parseJSON, slug,
 } from './util.js';
@@ -351,6 +352,11 @@ export function registerAdminAuth(route) {
     if (!safeEqual(String(b.password || ''), String(c.env.ADMIN_PASSWORD))) throw new HttpError(401, '관리자 비밀번호가 맞지 않아요.');
     await c.startAdminSession();
     return { ok: true };
+  });
+  // choisijun.com 통합 관리자 로그인 — 서명된 표가 맞으면 비밀번호 없이 로그인
+  route('POST', '/api/admin/sso', async (c) => {
+    if (c.env.ADMIN_PASSWORD && await ssoTicketOk(c.req, 'ssople')) await c.startAdminSession();
+    return ssoGo('/admin');
   });
   route('POST', '/api/admin/logout', async (c) => {
     await c.endAdminSession();

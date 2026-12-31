@@ -60,8 +60,8 @@ mall.register(route);
 mall.registerAdmin(route);
 indexnow.registerAdmin(route);
 
-// sendBeacon(클릭 기록)과 토큰 인증(수신 API)은 사용자 지정 헤더를 붙일 수 없어 예외
-const NO_CSRF = new Set(['/api/click', '/api/mall/click', '/api/sync/push', '/api/sync/run']);
+// sendBeacon(클릭 기록)과 토큰 인증(수신 API·통합 관리자 로그인)은 사용자 지정 헤더를 붙일 수 없어 예외
+const NO_CSRF = new Set(['/api/click', '/api/mall/click', '/api/sync/push', '/api/sync/run', '/api/admin/sso']);
 
 // 누구에게나 같은 공개 데이터 — Cloudflare 가장자리에 잠깐 두고 나눠 써요 (로그인·회원별 데이터는 넣지 않아요)
 //  [주소, 보관 초, 버전(true: 지점·설정을 고치면 바로 새로, 'avail': 예약 마감 칸이 바뀌면 바로 새로)]
