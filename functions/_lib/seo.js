@@ -243,6 +243,11 @@ export function areaThumb(s) {
   const src = coverOf(s);
   return src ? `<img class="area-thumb" src="${esc(src)}" alt="${esc(s.name)} 공간 사진" width="112" height="112" loading="lazy" decoding="async">` : '';
 }
+/** 그 동네만 모은 단독 홈페이지가 있으면 안내 한 줄 (AREA_GUIDES 의 site) */
+export function areaSiteHtml(a) {
+  const t = (AREA_GUIDES[a.name] || {}).site;
+  return t ? `<p class="callout" style="margin-top:18px"><svg class="ic sm" aria-hidden="true"><use href="#i-info"/></svg><span>${esc(t.text)} <a class="link" href="${esc(t.href)}">${esc(t.name)}</a>에서 확인해 주세요.</span></p>` : '';
+}
 export function areaHtml(origin, a, { faq = null, summary = '', themes = '' } = {}) {
   const cards = a.list.map((s) => {
     const from = minPrice(s);
@@ -255,6 +260,7 @@ export function areaHtml(origin, a, { faq = null, summary = '', themes = '' } = 
 <p class="lead">${esc(a.name)}에서 바로 갈 수 있는 쏘플파티룸이에요. 낮·밤 타임으로 빌리고, 결제는 네이버 예약에서 해요.</p>
 ${summary}
 <div class="area-cards">${cards}</div>
+${areaSiteHtml(a)}
 ${regionLine ? `<p class="muted small" style="margin-top:18px">${regionLine}도 같이 볼 수 있어요.</p>` : ''}
 ${themes}
 ${areaGuideHtml(a, faq)}`;
