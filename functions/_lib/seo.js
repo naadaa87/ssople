@@ -246,7 +246,7 @@ export function areaThumb(s) {
 /** 그 동네만 모은 단독 홈페이지가 있으면 안내 한 줄 (AREA_GUIDES 의 site) */
 export function areaSiteHtml(a) {
   const t = (AREA_GUIDES[a.name] || {}).site;
-  return t ? `<p class="callout" style="margin-top:18px"><svg class="ic sm" aria-hidden="true"><use href="#i-info"/></svg><span>${esc(t.text)} <a class="link" href="${esc(t.href)}">${esc(t.name)}</a>에서 확인해 주세요.</span></p>` : '';
+  return t ? `<p class="callout" style="margin-top:18px"><svg class="ic sm" aria-hidden="true"><use href="#i-info"/></svg><span>${esc(t.text)} <a class="link" href="${esc(t.href)}"><b>${esc(t.name)}</b></a>에서 확인해 주세요.</span></p>` : '';
 }
 export function areaHtml(origin, a, { faq = null, summary = '', themes = '' } = {}) {
   const cards = a.list.map((s) => {
