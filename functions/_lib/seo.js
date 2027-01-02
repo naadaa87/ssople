@@ -139,6 +139,7 @@ export function orgJsonLd(origin, st = {}) {
     founder: { '@type': 'Person', name: '최시준', jobTitle: '쏘플파티룸 창업자·대표', description: BRAND_FACTS.founderDesc, url: origin + '/ceo', sameAs: ['https://choisijun.com'] },
     contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer service', telephone: tel, availableLanguage: 'Korean', hoursAvailable: hoursSpec(st['cs.hours']) }, { '@type': 'ContactPoint', contactType: 'partnerships', name: '제휴·협업·창업 문의', email: 'vfixer@naver.com', availableLanguage: 'Korean' }],
     sameAs: same.length ? same : undefined,
+    subOrganization: { '@type': 'Organization', '@id': 'https://ssoplesinchon.life/#org', name: '쏘플 신촌파티룸 센터', url: 'https://ssoplesinchon.life/' },
   };
 }
 export function websiteJsonLd(origin) {
